@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>サーバー・Git・システム開発 テスト対策問題集</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      line-height: 1.7;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 60%, #3182ce 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 8px 32px rgba(49,130,206,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: "";
+      position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 50%;
+    }
+    header h1 { font-size: 1.9rem; letter-spacing: 0.04em; margin-bottom: 6px; }
+    header p  { font-size: 0.95rem; opacity: 0.85; }
+
+    #progress-wrap {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      display: flex; align-items: center; gap: 16px;
+    }
+    #progress-wrap span { white-space: nowrap; font-weight: 600; color: #2b6cb0; min-width: 90px; }
+    #progress-bar-bg { flex: 1; height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    #progress-bar { height: 100%; background: linear-gradient(90deg,#3182ce,#68d391); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+    #score-display { font-weight: 700; color: #276749; white-space: nowrap; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 8px 18px;
+      border: 2px solid #bee3f8;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover, .tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+
+    .section { margin-bottom: 40px; }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1a365d;
+      border-left: 6px solid #3182ce;
+      padding-left: 14px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title .badge { background: #3182ce; color: #fff; font-size: 0.75rem; padding: 2px 10px; border-radius: 99px; }
+
+    .q-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1.5px solid #e2e8f0;
+      transition: box-shadow 0.2s;
+    }
+    .q-card:hover { box-shadow: 0 4px 20px rgba(49,130,206,0.12); }
+    .q-num { font-size: 0.78rem; font-weight: 700; color: #3182ce; margin-bottom: 8px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .q-text { font-size: 1.02rem; font-weight: 600; margin-bottom: 16px; color: #2d3748; }
+    .q-text code { background: #ebf8ff; color: #2b6cb0; padding: 1px 6px; border-radius: 5px; font-family: "Fira Code", monospace; font-size: 0.93em; }
+
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice-label {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 0.97rem;
+    }
+    .choice-label:hover { border-color: #90cdf4; background: #ebf8ff; }
+    .choice-label input[type="radio"] { display: none; }
+    .choice-icon {
+      width: 28px; height: 28px; min-width: 28px;
+      border: 2px solid #cbd5e0; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700; color: #718096;
+      transition: all 0.18s;
+    }
+    .choice-label.selected { border-color: #3182ce; background: #ebf8ff; }
+    .choice-label.selected .choice-icon { background: #3182ce; border-color: #3182ce; color: #fff; }
+    .choice-label.correct { border-color: #38a169; background: #f0fff4; }
+    .choice-label.correct .choice-icon { background: #38a169; border-color: #38a169; color: #fff; }
+    .choice-label.wrong { border-color: #e53e3e; background: #fff5f5; }
+    .choice-label.wrong .choice-icon { background: #e53e3e; border-color: #e53e3e; color: #fff; }
+
+    .fill-input {
+      width: 100%; padding: 10px 14px;
+      border: 2px solid #e2e8f0; border-radius: 8px;
+      font-size: 0.97rem; font-family: inherit;
+      transition: border 0.2s; outline: none;
+    }
+    .fill-input:focus { border-color: #3182ce; }
+    .fill-input.correct-fill { border-color: #38a169; background: #f0fff4; }
+    .fill-input.wrong-fill   { border-color: #e53e3e; background: #fff5f5; }
+
+    .q-btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn-check {
+      padding: 9px 22px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 0.9rem; transition: all 0.2s;
+      background: #3182ce; color: #fff;
+    }
+    .btn-check:hover { background: #2b6cb0; }
+    .btn-hint {
+      padding: 9px 18px; border-radius: 8px; border: 2px solid #ed8936;
+      cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      background: #fffaf0; color: #c05621; transition: all 0.2s;
+    }
+    .btn-hint:hover { background: #feebc8; }
+    .btn-reset {
+      padding: 9px 18px; border-radius: 8px; border: 2px solid #a0aec0;
+      cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      background: #f7fafc; color: #4a5568; transition: all 0.2s;
+    }
+    .btn-reset:hover { background: #edf2f7; }
+
+    /* ===== フィードバック（正解・不正解共通） ===== */
+    .feedback {
+      margin-top: 14px;
+      padding: 0;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      display: none;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok  { border-color: #9ae6b4; }
+    .feedback.ng  { border-color: #feb2b2; }
+
+    /* 正誤ヘッダー */
+    .fb-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 16px;
+      font-weight: 700; font-size: 1rem;
+    }
+    .feedback.ok  .fb-header { background: #c6f6d5; color: #276749; }
+    .feedback.ng  .fb-header { background: #fed7d7; color: #c53030; }
+
+    /* 解説本文 */
+    .fb-body {
+      padding: 12px 16px;
+      background: #fff;
+      color: #2d3748;
+      line-height: 1.75;
+      font-size: 0.92rem;
+    }
+    .fb-body strong { color: #2b6cb0; }
+    .fb-body .answer-label {
+      display: inline-block;
+      background: #ebf8ff; color: #2b6cb0;
+      border: 1px solid #bee3f8;
+      border-radius: 6px;
+      padding: 1px 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-right: 4px;
+    }
+    .fb-body code {
+      background: #edf2f7; color: #2d3748;
+      padding: 1px 5px; border-radius: 4px;
+      font-family: "Fira Code", monospace; font-size: 0.88em;
+    }
+
+    .hint-box {
+      margin-top: 12px; padding: 12px 16px;
+      background: #fffaf0; border: 1.5px solid #fbd38d;
+      border-radius: 10px; font-size: 0.9rem; color: #744210; display: none;
+    }
+    .hint-box.show { display: block; }
+
+    #grade-btn-wrap { text-align: center; margin: 36px 0 20px; }
+    .btn-grade {
+      padding: 14px 48px; font-size: 1.1rem; font-weight: 800;
+      background: linear-gradient(135deg,#276749,#38a169);
+      color: #fff; border: none; border-radius: 14px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(56,161,105,0.3);
+      transition: all 0.2s; letter-spacing: 0.05em;
+    }
+    .btn-grade:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56,161,105,0.4); }
+
+    #result-panel {
+      background: #fff; border-radius: 16px; padding: 32px;
+      text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      display: none; margin-bottom: 40px;
+    }
+    #result-panel.show { display: block; }
+    #result-panel h2 { font-size: 2rem; margin-bottom: 8px; }
+    #result-panel .rank { font-size: 3rem; font-weight: 900; margin: 12px 0; }
+    .rank-S { color: #d69e2e; } .rank-A { color: #3182ce; }
+    .rank-B { color: #38a169; } .rank-C { color: #e53e3e; }
+    #result-panel p { font-size: 1.05rem; color: #4a5568; margin-top: 6px; }
+
+    footer { text-align: center; color: #a0aec0; font-size: 0.82rem; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+
+    @media(max-width:600px){
+      body { padding: 12px; }
+      header h1 { font-size: 1.4rem; }
+      .q-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🖥️ サーバー・Git・システム開発 テスト対策問題集</h1>
+  <p>Git操作 ／ Linuxコマンド ／ システム開発工程 ／ UML ／ テスト の完全対策</p>
+</header>
+
+<div id="progress-wrap">
+  <span id="progress-text">進捗: 0 / 0</span>
+  <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+  <span id="score-display">正解: 0 点</span>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="scrollToSection('sec-git')">① Git操作</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-linux')">② Linuxコマンド</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-dir')">③ ディレクトリ構成</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-dev')">④ 開発工程・役割</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-uml')">⑤ UML・設計書</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-test')">⑥ テスト工程</button>
+  <button class="tab-btn" onclick="scrollToSection('sec-os')">⑦ OS・サーバー</button>
+</div>
+
+<!-- ===================== セクション① Git ===================== -->
+<div class="section" id="sec-git">
+  <div class="section-title">🔀 ① Git 操作 <span class="badge">問 1〜15</span></div>
+
+  <div class="q-card" id="q1">
+    <div class="q-num">問題 1 ／ 選択式</div>
+    <div class="q-text">リモートリポジトリのデータを<strong>ローカルに複製</strong>する Git コマンドはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q1" value="a"><span class="choice-icon">A</span>git push</label>
+      <label class="choice-label"><input type="radio" name="q1" value="b"><span class="choice-icon">B</span>git pull</label>
+      <label class="choice-label"><input type="radio" name="q1" value="c"><span class="choice-icon">C</span>git clone</label>
+      <label class="choice-label"><input type="radio" name="q1" value="d"><span class="choice-icon">D</span>git fetch</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q1','c','git cloneはリモートリポジトリをまるごとローカルにコピーする最初の一回限りの操作です。コピーするだけでなく、リモートの参照（origin）も自動設定されます。<br>❌ push＝ローカル→リモートへ送信 ／ pull＝リモートの最新を取得してマージ ／ fetch＝取得のみ（マージしない）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h1')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q1')">リセット</button>
+    </div>
+    <div class="hint-box" id="h1">リモートリポジトリをまるごとコピーして手元に持ってくる最初の操作です。</div>
+    <div class="feedback" id="f1"></div>
+  </div>
+
+  <div class="q-card" id="q2">
+    <div class="q-num">問題 2 ／ 選択式</div>
+    <div class="q-text">ローカルリポジトリの変更内容をリモートリポジトリへ<strong>送信・反映</strong>する操作を何というか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q2" value="a"><span class="choice-icon">A</span>プル (pull)</label>
+      <label class="choice-label"><input type="radio" name="q2" value="b"><span class="choice-icon">B</span>フェッチ (fetch)</label>
+      <label class="choice-label"><input type="radio" name="q2" value="c"><span class="choice-icon">C</span>プッシュ (push)</label>
+      <label class="choice-label"><input type="radio" name="q2" value="d"><span class="choice-icon">D</span>マージ (merge)</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q2','c','<strong>push（プッシュ）</strong>はローカルのコミット履歴をリモートリポジトリへ送信する操作です。「押し出す」イメージで覚えましょう。<br>コマンド例：<code>git push origin main</code><br>❌ pull＝リモートから取得してマージ ／ fetch＝リモートから取得のみ ／ merge＝ブランチを統合')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h2')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q2')">リセット</button>
+    </div>
+    <div class="hint-box" id="h2">「押し出す」イメージ。ローカル → リモートへ変更を送ります。</div>
+    <div class="feedback" id="f2"></div>
+  </div>
+
+  <div class="q-card" id="q3">
+    <div class="q-num">問題 3 ／ 選択式</div>
+    <div class="q-text"><code>git fetch</code> と <code>git pull</code> の最大の違いとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q3" value="a"><span class="choice-icon">A</span>fetch はリモートに送信し、pull はローカルに取得する</label>
+      <label class="choice-label"><input type="radio" name="q3" value="b"><span class="choice-icon">B</span>fetch はリモートの変更を取得するだけで自動マージしないが、pull は取得＋自動マージを行う</label>
+      <label class="choice-label"><input type="radio" name="q3" value="c"><span class="choice-icon">C</span>fetch はブランチを作成し、pull はブランチを削除する</label>
+      <label class="choice-label"><input type="radio" name="q3" value="d"><span class="choice-icon">D</span>両者に違いはなく、どちらも同じ動作をする</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q3','b','<strong>git pull = git fetch + git merge</strong> です。<br>・<code>git fetch</code>：リモートの変更をローカルの「origin/main」等に取得するだけで、作業ブランチは変化しません。内容を確認してから反映したい場合に使います。<br>・<code>git pull</code>：fetch + merge を一度に行うショートカットです。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h3')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q3')">リセット</button>
+    </div>
+    <div class="hint-box" id="h3">pull = fetch + merge と覚えましょう。</div>
+    <div class="feedback" id="f3"></div>
+  </div>
+
+  <div class="q-card" id="q4">
+    <div class="q-num">問題 4 ／ 選択式</div>
+    <div class="q-text"><strong>ワーキングツリー</strong>の説明として最も正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q4" value="a"><span class="choice-icon">A</span>コミット履歴を保存するデータベース</label>
+      <label class="choice-label"><input type="radio" name="q4" value="b"><span class="choice-icon">B</span>リモートサーバー上のリポジトリ領域</label>
+      <label class="choice-label"><input type="radio" name="q4" value="c"><span class="choice-icon">C</span>実際に作業を行うローカルのファイル領域（作業ディレクトリ）</label>
+      <label class="choice-label"><input type="radio" name="q4" value="d"><span class="choice-icon">D</span>コミット前のファイルを一時保存するステージング領域</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q4','c','Gitの管理領域は大きく3つあります。<br>① <strong>ワーキングツリー</strong>：実際にファイルを編集する作業フォルダ<br>② <strong>ステージング（インデックス）</strong>：<code>git add</code>でコミット前に登録する一時領域<br>③ <strong>ローカルリポジトリ</strong>：<code>git commit</code>で確定した履歴が積まれる場所')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h4')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q4')">リセット</button>
+    </div>
+    <div class="hint-box" id="h4">Gitで管理されているプロジェクトの実ファイルが置かれている場所のことです。</div>
+    <div class="feedback" id="f4"></div>
+  </div>
+
+  <div class="q-card" id="q5">
+    <div class="q-num">問題 5 ／ 選択式</div>
+    <div class="q-text">ブランチを切り替える（または新規ブランチを作成して切り替える）コマンドはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q5" value="a"><span class="choice-icon">A</span>git branch</label>
+      <label class="choice-label"><input type="radio" name="q5" value="b"><span class="choice-icon">B</span>git checkout</label>
+      <label class="choice-label"><input type="radio" name="q5" value="c"><span class="choice-icon">C</span>git diff</label>
+      <label class="choice-label"><input type="radio" name="q5" value="d"><span class="choice-icon">D</span>git rebase</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q5','b','<strong>git checkout</strong> はブランチの切り替えに使います。<br>・既存ブランチへ移動：<code>git checkout ブランチ名</code><br>・新規作成して移動：<code>git checkout -b 新ブランチ名</code><br>※最新のGitでは <code>git switch</code> コマンドも同じ用途で使えます。<br>❌ branch＝ブランチ一覧・作成 ／ diff＝差分表示 ／ rebase＝コミット付け替え')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h5')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q5')">リセット</button>
+    </div>
+    <div class="hint-box" id="h5"><code>git checkout -b 新ブランチ名</code> で新規作成と切り替えを同時に行えます。</div>
+    <div class="feedback" id="f5"></div>
+  </div>
+
+  <div class="q-card" id="q6">
+    <div class="q-num">問題 6 ／ 選択式</div>
+    <div class="q-text"><strong>ファストフォワード (fast-forward)</strong> マージの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q6" value="a"><span class="choice-icon">A</span>必ずマージコミットが作成される方式</label>
+      <label class="choice-label"><input type="radio" name="q6" value="b"><span class="choice-icon">B</span>分岐後に元のブランチに新たなコミットがない場合、ポインタをそのまま前に進めるマージ</label>
+      <label class="choice-label"><input type="radio" name="q6" value="c"><span class="choice-icon">C</span>コンフリクトが発生したときだけ使われる特殊なマージ</label>
+      <label class="choice-label"><input type="radio" name="q6" value="d"><span class="choice-icon">D</span>リモートリポジトリへの高速なプッシュ方法</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q6','b','<strong>ファストフォワード（fast-forward）</strong>とは、mainブランチが分岐後に一切コミットを進めていない場合に、mainのポインタを単純に最先端まで「早送り」する最もシンプルなマージ方式です。<br>マージコミットは作成されず、履歴が一直線に保たれます。<br>対して <strong>--no-ff</strong> オプションを付けると強制的にマージコミットが作られます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h6')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q6')">リセット</button>
+    </div>
+    <div class="hint-box" id="h6">枝分かれせず一直線に進んでいる場合はポインタを先端に「早送り」するだけです。</div>
+    <div class="feedback" id="f6"></div>
+  </div>
+
+  <div class="q-card" id="q7">
+    <div class="q-num">問題 7 ／ 選択式</div>
+    <div class="q-text"><strong>リベース (rebase)</strong> とマージの違いとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q7" value="a"><span class="choice-icon">A</span>リベースはコミット履歴を一直線に整理する。マージは分岐の履歴をそのまま残す</label>
+      <label class="choice-label"><input type="radio" name="q7" value="b"><span class="choice-icon">B</span>リベースはリモートへの送信、マージはローカルでの統合に使う</label>
+      <label class="choice-label"><input type="radio" name="q7" value="c"><span class="choice-icon">C</span>リベースはファイルを削除し、マージはファイルを追加する</label>
+      <label class="choice-label"><input type="radio" name="q7" value="d"><span class="choice-icon">D</span>リベースは複数人で必ず使用し、マージは1人のみ使用できる</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q7','a','<strong>merge（マージ）</strong>：分岐した履歴をそのまま結合し、マージコミットを作成します。履歴にブランチの形跡が残ります。<br><strong>rebase（リベース）</strong>：featureブランチのコミットをmainの最新コミットの後ろに「付け替え」します。履歴が一直線になりすっきりしますが、コミットIDが書き換わるため共有済みブランチへの使用は要注意です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h7')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q7')">リセット</button>
+    </div>
+    <div class="hint-box" id="h7">rebaseは「コミットの基点を付け替える」操作でコミット履歴がすっきりします。</div>
+    <div class="feedback" id="f7"></div>
+  </div>
+
+  <div class="q-card" id="q8">
+    <div class="q-num">問題 8 ／ 選択式</div>
+    <div class="q-text">複数の開発者が<strong>同じファイルの同じ箇所</strong>を同時に変更してマージしようとした際に発生する問題を何というか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q8" value="a"><span class="choice-icon">A</span>ブランチ (branch)</label>
+      <label class="choice-label"><input type="radio" name="q8" value="b"><span class="choice-icon">B</span>コミット (commit)</label>
+      <label class="choice-label"><input type="radio" name="q8" value="c"><span class="choice-icon">C</span>競合・コンフリクト (conflict)</label>
+      <label class="choice-label"><input type="radio" name="q8" value="d"><span class="choice-icon">D</span>フェッチ (fetch)</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q8','c','<strong>コンフリクト（競合）</strong>は、2人が同じファイルの同じ行を別々に変更してマージしようとした際にGitが自動解決できず発生します。<br>発生した場合は対象ファイルを手動で開き、<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> でマークされた箇所を確認して正しい内容に修正し、<code>git add</code>→<code>git commit</code> で解決します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h8')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q8')">リセット</button>
+    </div>
+    <div class="hint-box" id="h8">Gitが自動解決できない変更の衝突です。手動で内容を確認・修正する必要があります。</div>
+    <div class="feedback" id="f8"></div>
+  </div>
+
+  <div class="q-card" id="q9">
+    <div class="q-num">問題 9 ／ 選択式</div>
+    <div class="q-text"><code>git diff</code> コマンドの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q9" value="a"><span class="choice-icon">A</span>ブランチを新規作成するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q9" value="b"><span class="choice-icon">B</span>コミット・ブランチ・ファイル間の変更差分を表示するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q9" value="c"><span class="choice-icon">C</span>リモートリポジトリの差異を削除するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q9" value="d"><span class="choice-icon">D</span>コンフリクトを自動修正するコマンド</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q9','b','<strong>git diff</strong>（difference＝差分）は変更箇所を確認するコマンドです。<br>・<code>git diff</code>：ワーキングツリーとステージングの差分<br>・<code>git diff HEAD</code>：直前のコミットとの差分<br>・<code>git diff ブランチA ブランチB</code>：ブランチ間の差分<br>追加行は <code>+</code>（緑）、削除行は <code>-</code>（赤）で表示されます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h9')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q9')">リセット</button>
+    </div>
+    <div class="hint-box" id="h9">diff = difference（差分）。追加行は＋、削除行は－で表示されます。</div>
+    <div class="feedback" id="f9"></div>
+  </div>
+
+  <div class="q-card" id="q10">
+    <div class="q-num">問題 10 ／ 虫食い</div>
+    <div class="q-text">SSH鍵ペアを生成するコマンドの空欄を埋めよ。<br>
+    <code>ssh-keygen &nbsp;[ ア ]&nbsp; ed25519 &nbsp;[ イ ]&nbsp; 4096 &nbsp;[ ウ ]&nbsp; "your@email.com"</code><br><br>
+    ア：鍵の<u>種類</u>を指定するオプション</div>
+    <input class="fill-input" id="q10a" type="text" placeholder="オプションを入力（例: -x）">
+    <div style="margin-top:8px;">イ：鍵の<u>ビット数</u>を指定するオプション</div>
+    <input class="fill-input" id="q10b" type="text" placeholder="オプションを入力（例: -x）">
+    <div style="margin-top:8px;">ウ：<u>コメント</u>を指定するオプション</div>
+    <input class="fill-input" id="q10c" type="text" placeholder="オプションを入力（例: -x）">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q10',[{id:'q10a',ans:'-t'},{id:'q10b',ans:'-b'},{id:'q10c',ans:'-C'}],'f10','ssh-keygen の各オプションは頭文字で覚えましょう。<br>・<strong>-t</strong>（type）：鍵の種類。rsa / ed25519 など<br>・<strong>-b</strong>（bit）：鍵のビット数。RSAなら4096が推奨<br>・<strong>-C</strong>（comment）：鍵を識別するためのコメント（メールアドレス等）<br>生成された公開鍵（.pub）をGitHubに登録することで、パスワードなしで認証できます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h10')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q10a','q10b','q10c'],'f10')">リセット</button>
+    </div>
+    <div class="hint-box" id="h10">type → -t、bit → -b、comment → -C と頭文字で覚えましょう。</div>
+    <div class="feedback" id="f10"></div>
+  </div>
+
+  <div class="q-card" id="q11">
+    <div class="q-num">問題 11 ／ 選択式</div>
+    <div class="q-text"><strong>ローカルリポジトリ</strong>と<strong>リモートリポジトリ</strong>の説明の組み合わせとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q11" value="a"><span class="choice-icon">A</span>ローカル＝GitHubなどサーバー上 ／ リモート＝手元のPC上</label>
+      <label class="choice-label"><input type="radio" name="q11" value="b"><span class="choice-icon">B</span>ローカル＝手元のPC上 ／ リモート＝GitHubなどサーバー上</label>
+      <label class="choice-label"><input type="radio" name="q11" value="c"><span class="choice-icon">C</span>ローカル＝ステージング領域 ／ リモート＝ワーキングツリー</label>
+      <label class="choice-label"><input type="radio" name="q11" value="d"><span class="choice-icon">D</span>ローカル＝テスト環境 ／ リモート＝本番環境</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q11','b','<strong>ローカルリポジトリ</strong>：自分のPC上にある .git フォルダ内のリポジトリ。オフラインでもコミット可能です。<br><strong>リモートリポジトリ</strong>：GitHub・GitLab など外部サーバーに置かれたリポジトリ。チームで共有するための中央リポジトリです。<br>local＝地元（手元）、remote＝遠隔（サーバー）と英語の意味で覚えると混乱しません。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h11')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q11')">リセット</button>
+    </div>
+    <div class="hint-box" id="h11">local＝地元＝自分のPC、remote＝遠隔＝サーバーと覚えましょう。</div>
+    <div class="feedback" id="f11"></div>
+  </div>
+
+  <div class="q-card" id="q12">
+    <div class="q-num">問題 12 ／ 選択式</div>
+    <div class="q-text">以下のコマンドの実行順序として正しいものはどれか？<br>リモートの最新状態を取得してローカルに反映したい。</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q12" value="a"><span class="choice-icon">A</span><code>git push</code> → <code>git fetch</code></label>
+      <label class="choice-label"><input type="radio" name="q12" value="b"><span class="choice-icon">B</span><code>git fetch</code> → <code>git merge origin/main</code></label>
+      <label class="choice-label"><input type="radio" name="q12" value="c"><span class="choice-icon">C</span><code>git clone</code> → <code>git push</code></label>
+      <label class="choice-label"><input type="radio" name="q12" value="d"><span class="choice-icon">D</span><code>git diff</code> → <code>git rebase</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q12','b','リモートの最新を安全に反映する手順：<br>① <code>git fetch</code>：リモートの変更をローカルの origin/main に取得（作業ブランチは変化しない）<br>② <code>git merge origin/main</code>：取得した内容を作業ブランチに統合<br>これを1コマンドにしたのが <code>git pull</code> です。fetchで内容を確認してからmergeする方法がより安全です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h12')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q12')">リセット</button>
+    </div>
+    <div class="hint-box" id="h12"><code>git pull</code> は <code>git fetch</code> + <code>git merge origin/main</code> をまとめて実行するショートカットです。</div>
+    <div class="feedback" id="f12"></div>
+  </div>
+
+  <div class="q-card" id="q13">
+    <div class="q-num">問題 13 ／ 選択式</div>
+    <div class="q-text">GitHubの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q13" value="a"><span class="choice-icon">A</span>Gitそのものと同じものであり区別はない</label>
+      <label class="choice-label"><input type="radio" name="q13" value="b"><span class="choice-icon">B</span>Gitリポジトリをオンラインでホスティングするウェブサービス</label>
+      <label class="choice-label"><input type="radio" name="q13" value="c"><span class="choice-icon">C</span>LinuxのGUIデスクトップ環境の名称</label>
+      <label class="choice-label"><input type="radio" name="q13" value="d"><span class="choice-icon">D</span>Microsoftが開発したバージョン管理システム</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q13','b','<strong>Git</strong>：リーナス・トーバルズが2005年に開発した<u>分散型バージョン管理システム</u>（ツール本体）<br><strong>GitHub</strong>：Gitリポジトリをクラウドで管理・共有できる<u>Webサービス</u>。現在はMicrosoftが買収・運営しています。<br>GitとGitHubは別物です。Gitがなければ GitHubは存在できません。他にGitLab・Bitbucketなど類似サービスもあります。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h13')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q13')">リセット</button>
+    </div>
+    <div class="hint-box" id="h13">Git＝バージョン管理ツール本体、GitHub＝Gitリポジトリを置けるWebサービス（現Microsoftが買収）</div>
+    <div class="feedback" id="f13"></div>
+  </div>
+
+  <div class="q-card" id="q14">
+    <div class="q-num">問題 14 ／ 選択式</div>
+    <div class="q-text">CUI と GUI の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q14" value="a"><span class="choice-icon">A</span>CUI＝マウスで操作する画面 ／ GUI＝文字コマンドで操作する画面</label>
+      <label class="choice-label"><input type="radio" name="q14" value="b"><span class="choice-icon">B</span>CUI＝文字（コマンド）で操作するインターフェース ／ GUI＝グラフィカルにマウス等で操作するインターフェース</label>
+      <label class="choice-label"><input type="radio" name="q14" value="c"><span class="choice-icon">C</span>CUI＝ネットワーク接続専用 ／ GUI＝ローカル専用</label>
+      <label class="choice-label"><input type="radio" name="q14" value="d"><span class="choice-icon">D</span>CUI と GUI に違いはない</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q14','b','<strong>CUI（Character User Interface）</strong>：キーボードで文字コマンドを入力して操作します。Linuxのターミナル・Windowsのコマンドプロンプトが代表例。処理を自動化しやすく、サーバー管理に向いています。<br><strong>GUI（Graphical User Interface）</strong>：ウィンドウ・アイコン・マウスクリックで操作します。Windowsデスクトップや各種アプリが代表例。直感的で初心者にも使いやすいです。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h14')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q14')">リセット</button>
+    </div>
+    <div class="hint-box" id="h14">CUI = Character User Interface（文字）、GUI = Graphical User Interface（グラフィカル）</div>
+    <div class="feedback" id="f14"></div>
+  </div>
+
+  <div class="q-card" id="q15">
+    <div class="q-num">問題 15 ／ 記述式</div>
+    <div class="q-text">ブランチの統合方法を2つ答えよ。</div>
+    <input class="fill-input" id="q15a" type="text" placeholder="統合方法① （カタカナで）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q15b" type="text" placeholder="統合方法② （カタカナで）">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q15',[{id:'q15a',ans:'マージ',alt:['merge','Merge']},{id:'q15b',ans:'リベース',alt:['rebase','Rebase']}],'f15','Gitでブランチを統合する主な2つの方法：<br><strong>① マージ（merge）</strong>：ブランチの分岐履歴をそのまま保持して結合。チームで使われる安全な方法。<code>git merge ブランチ名</code><br><strong>② リベース（rebase）</strong>：コミットを付け替えて履歴を一直線に整理。個人作業の整理に向く。<code>git rebase ブランチ名</code><br>順序は問いません。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h15')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q15a','q15b'],'f15')">リセット</button>
+    </div>
+    <div class="hint-box" id="h15">一方は履歴を残し、もう一方は履歴を一直線に整理します。順不同で正解。</div>
+    <div class="feedback" id="f15"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション② Linux ===================== -->
+<div class="section" id="sec-linux">
+  <div class="section-title">🐧 ② Linux コマンド <span class="badge">問 16〜32</span></div>
+
+  <div class="q-card" id="q16">
+    <div class="q-num">問題 16 ／ 選択式</div>
+    <div class="q-text">Linuxでプロンプトが <code>$</code> の場合、そのユーザーは何者か？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q16" value="a"><span class="choice-icon">A</span>root（管理者）ユーザー</label>
+      <label class="choice-label"><input type="radio" name="q16" value="b"><span class="choice-icon">B</span>一般ユーザー</label>
+      <label class="choice-label"><input type="radio" name="q16" value="c"><span class="choice-icon">C</span>ゲストユーザー</label>
+      <label class="choice-label"><input type="radio" name="q16" value="d"><span class="choice-icon">D</span>グループ管理者</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q16','b','Linuxのプロンプト末尾の記号でユーザー種別を識別できます。<br><strong>$ → 一般ユーザー</strong>：通常の操作のみ可能<br><strong># → root（管理者）ユーザー</strong>：システム全体の変更が可能な最高権限ユーザー<br>一般ユーザーがrootの権限で実行するには <code>sudo</code> コマンドを使います。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h16')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q16')">リセット</button>
+    </div>
+    <div class="hint-box" id="h16">管理者(root)は <code>#</code>、一般ユーザーは <code>$</code> がプロンプト末尾に表示されます。</div>
+    <div class="feedback" id="f16"></div>
+  </div>
+
+  <div class="q-card" id="q17">
+    <div class="q-num">問題 17 ／ 選択式</div>
+    <div class="q-text"><code>useradd</code> コマンドの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q17" value="a"><span class="choice-icon">A</span>ファイルを追加するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q17" value="b"><span class="choice-icon">B</span>ユーザーアカウントを新規作成するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q17" value="c"><span class="choice-icon">C</span>ユーザーのパスワードを削除するコマンド</label>
+      <label class="choice-label"><input type="radio" name="q17" value="d"><span class="choice-icon">D</span>グループを追加するコマンド</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q17','b','<strong>useradd ユーザー名</strong>：新規ユーザーアカウントを作成します（root権限が必要）。<br>作成後は必ず <code>passwd ユーザー名</code> でパスワードを設定します。<br>関連コマンド：<br>・<code>groupadd グループ名</code>：グループを新規作成<br>・<code>usermod</code>：ユーザー情報を変更<br>・<code>userdel</code>：ユーザーを削除<br>ユーザー情報は <code>/etc/passwd</code> に記録されます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h17')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q17')">リセット</button>
+    </div>
+    <div class="hint-box" id="h17">グループを追加するのは <code>groupadd</code> です。混同しないようにしましょう。</div>
+    <div class="feedback" id="f17"></div>
+  </div>
+
+  <div class="q-card" id="q18">
+    <div class="q-num">問題 18 ／ 選択式</div>
+    <div class="q-text"><code>passwd</code> コマンドの用途はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q18" value="a"><span class="choice-icon">A</span>ファイルのパーミッションを変更する</label>
+      <label class="choice-label"><input type="radio" name="q18" value="b"><span class="choice-icon">B</span>ユーザーのパスワードを設定・変更する</label>
+      <label class="choice-label"><input type="radio" name="q18" value="c"><span class="choice-icon">C</span>パスワードファイルを削除する</label>
+      <label class="choice-label"><input type="radio" name="q18" value="d"><span class="choice-icon">D</span>ディレクトリを作成する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q18','b','<strong>passwd</strong>（password の略）はユーザーのパスワードを設定・変更するコマンドです。<br>・<code>passwd</code>：自分のパスワードを変更<br>・<code>passwd ユーザー名</code>：指定ユーザーのパスワードを変更（root権限が必要）<br>ユーザー作成の基本的な流れ：<br>① <code>useradd tanaka</code> → ② <code>passwd tanaka</code>（パスワード設定）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h18')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q18')">リセット</button>
+    </div>
+    <div class="hint-box" id="h18">password の略。<code>useradd</code> でユーザー作成後、<code>passwd ユーザー名</code> でパスワードを設定します。</div>
+    <div class="feedback" id="f18"></div>
+  </div>
+
+  <div class="q-card" id="q19">
+    <div class="q-num">問題 19 ／ 選択式</div>
+    <div class="q-text"><code>mkdir -p /a/b/c</code> の <code>-p</code> オプションの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q19" value="a"><span class="choice-icon">A</span>作成したディレクトリのパーミッションを変更する</label>
+      <label class="choice-label"><input type="radio" name="q19" value="b"><span class="choice-icon">B</span>中間ディレクトリが存在しなくても一括して階層ディレクトリを作成する</label>
+      <label class="choice-label"><input type="radio" name="q19" value="c"><span class="choice-icon">C</span>ディレクトリをパスワード保護する</label>
+      <label class="choice-label"><input type="radio" name="q19" value="d"><span class="choice-icon">D</span>ディレクトリを親ディレクトリごと削除する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q19','b','<strong>-p（--parents）</strong>は「親ディレクトリも含めて作成する」オプションです。<br><code>mkdir /a/b/c</code>：/a も /a/b も存在しないとエラーになる<br><code>mkdir -p /a/b/c</code>：/a → /a/b → /a/b/c を一度に作成できる<br>また、すでに存在するディレクトリを指定してもエラーにならない安全なオプションでもあります。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h19')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q19')">リセット</button>
+    </div>
+    <div class="hint-box" id="h19">-p は parents（親を含む）の意味。/a も /a/b もなくても一度に作れます。</div>
+    <div class="feedback" id="f19"></div>
+  </div>
+
+  <div class="q-card" id="q20">
+    <div class="q-num">問題 20 ／ 選択式</div>
+    <div class="q-text"><code>ls -al</code> の各オプションの意味の組み合わせで正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q20" value="a"><span class="choice-icon">A</span>-a：ファイルサイズ順 ／ -l：隠しファイルを含む</label>
+      <label class="choice-label"><input type="radio" name="q20" value="b"><span class="choice-icon">B</span>-a：隠しファイル（.始まり）を含むすべてを表示 ／ -l：詳細情報（パーミッション・オーナー等）を一覧表示</label>
+      <label class="choice-label"><input type="radio" name="q20" value="c"><span class="choice-icon">C</span>-a：アーカイブ ／ -l：ログファイルのみ表示</label>
+      <label class="choice-label"><input type="radio" name="q20" value="d"><span class="choice-icon">D</span>-a：アルファベット順 ／ -l：行番号付き表示</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q20','b','<strong>ls のよく使うオプション：</strong><br>・<code>-a</code>（all）：<code>.</code>から始まる隠しファイル・ディレクトリも含めて全て表示<br>・<code>-l</code>（long）：パーミッション・オーナー・グループ・ファイルサイズ・更新日時を詳細表示<br>・<code>-S</code>（Size）：ファイルサイズの大きい順にソート<br>・<code>-al</code>：-aと-lを組み合わせた最もよく使う組み合わせ')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h20')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q20')">リセット</button>
+    </div>
+    <div class="hint-box" id="h20">all（全て） = -a、long（長い詳細一覧） = -l、size（サイズ順） = -S です。</div>
+    <div class="feedback" id="f20"></div>
+  </div>
+
+  <div class="q-card" id="q21">
+    <div class="q-num">問題 21 ／ 選択式</div>
+    <div class="q-text">カレントディレクトリを表す記号と、ひとつ上の親ディレクトリを表す記号の組み合わせとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q21" value="a"><span class="choice-icon">A</span>カレント＝<code>/</code> ／ 親＝<code>~</code></label>
+      <label class="choice-label"><input type="radio" name="q21" value="b"><span class="choice-icon">B</span>カレント＝<code>.</code> ／ 親＝<code>..</code></label>
+      <label class="choice-label"><input type="radio" name="q21" value="c"><span class="choice-icon">C</span>カレント＝<code>..</code> ／ 親＝<code>.</code></label>
+      <label class="choice-label"><input type="radio" name="q21" value="d"><span class="choice-icon">D</span>カレント＝<code>~</code> ／ 親＝<code>/</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q21','b','Linuxのパス記号まとめ：<br><strong>.</strong>（ドット1つ）：今いるカレントディレクトリ。<code>./script.sh</code> は今いる場所のscript.shを実行<br><strong>..</strong>（ドット2つ）：ひとつ上の親ディレクトリ。<code>cd ..</code> で1つ上に移動<br><strong>/</strong>（スラッシュ）：ルートディレクトリ（ファイルシステムの最上位）<br><strong>~</strong>（チルダ）：現在ログインしているユーザーのホームディレクトリ')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h21')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q21')">リセット</button>
+    </div>
+    <div class="hint-box" id="h21">/ はルートディレクトリ、~ はホームディレクトリ。. は今いる場所、.. は一つ上です。</div>
+    <div class="feedback" id="f21"></div>
+  </div>
+
+  <div class="q-card" id="q22">
+    <div class="q-num">問題 22 ／ 選択式</div>
+    <div class="q-text"><code>~</code>（チルダ）が示す場所はどこか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q22" value="a"><span class="choice-icon">A</span>ルートディレクトリ（/）</label>
+      <label class="choice-label"><input type="radio" name="q22" value="b"><span class="choice-icon">B</span>カレントディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q22" value="c"><span class="choice-icon">C</span>ホームディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q22" value="d"><span class="choice-icon">D</span>親ディレクトリ</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q22','c','<strong>~（チルダ）</strong>は現在ログインしているユーザーの<strong>ホームディレクトリ</strong>を表します。<br>例：ユーザー名が「tanaka」の場合、<code>~</code> は <code>/home/tanaka</code> と同じ意味です。<br>・<code>cd ~</code> または <code>cd</code>（引数なし）でホームディレクトリに移動<br>・rootユーザーのホームは <code>/root</code>（<code>/home/root</code> ではない）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h22')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q22')">リセット</button>
+    </div>
+    <div class="hint-box" id="h22"><code>cd ~</code> と入力すると、そのユーザーのホームディレクトリ（例：/home/username）に移動します。</div>
+    <div class="feedback" id="f22"></div>
+  </div>
+
+  <div class="q-card" id="q23">
+    <div class="q-num">問題 23 ／ 選択式</div>
+    <div class="q-text">viエディタで<strong>保存せずに強制終了</strong>するコマンドはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q23" value="a"><span class="choice-icon">A</span><code>:w</code></label>
+      <label class="choice-label"><input type="radio" name="q23" value="b"><span class="choice-icon">B</span><code>:q</code></label>
+      <label class="choice-label"><input type="radio" name="q23" value="c"><span class="choice-icon">C</span><code>:q!</code></label>
+      <label class="choice-label"><input type="radio" name="q23" value="d"><span class="choice-icon">D</span><code>:wq</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q23','c','viエディタのコマンドモード（Esc押下後）の主要コマンド：<br>・<strong>:w</strong>（write）：保存のみ（終了しない）<br>・<strong>:q</strong>（quit）：終了（変更がある場合は終了できない）<br>・<strong>:q!</strong>（quit!）：変更を<u>保存せずに強制終了</u><br>・<strong>:wq</strong> または <strong>:x</strong>（write quit）：保存して終了<br>「!」は「強制的に」という意味で使われます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h23')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q23')">リセット</button>
+    </div>
+    <div class="hint-box" id="h23">q＝quit（終了）、!＝強制。:q は変更がある場合は終了できません。</div>
+    <div class="feedback" id="f23"></div>
+  </div>
+
+  <div class="q-card" id="q24">
+    <div class="q-num">問題 24 ／ 選択式</div>
+    <div class="q-text"><code>chmod u+x file.sh</code> の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q24" value="a"><span class="choice-icon">A</span>ファイルの所有グループに実行権限を付与する</label>
+      <label class="choice-label"><input type="radio" name="q24" value="b"><span class="choice-icon">B</span>ファイルの所有者（user）に実行権限（x）を付与する</label>
+      <label class="choice-label"><input type="radio" name="q24" value="c"><span class="choice-icon">C</span>ファイルの所有者から書き込み権限を削除する</label>
+      <label class="choice-label"><input type="radio" name="q24" value="d"><span class="choice-icon">D</span>全ユーザーに読み取り権限を付与する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q24','b','<strong>chmod の書式：chmod [対象][操作][権限] ファイル名</strong><br>対象：<code>u</code>=user（所有者）、<code>g</code>=group（グループ）、<code>o</code>=other（その他）、<code>a</code>=all（全員）<br>操作：<code>+</code>=付与、<code>-</code>=削除、<code>=</code>=指定<br>権限：<code>r</code>=read（読取）、<code>w</code>=write（書込）、<code>x</code>=execute（実行）<br>例：<code>chmod a+r file</code>→全員に読取付与、<code>chmod g-w file</code>→グループの書込削除')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h24')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q24')">リセット</button>
+    </div>
+    <div class="hint-box" id="h24">chmod [対象:u/g/o/a] [操作:+/-] [権限:r/w/x]。u=user, g=group, o=other, a=all</div>
+    <div class="feedback" id="f24"></div>
+  </div>
+
+  <div class="q-card" id="q25">
+    <div class="q-num">問題 25 ／ 選択式</div>
+    <div class="q-text"><code>rm -r ディレクトリ名</code> の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q25" value="a"><span class="choice-icon">A</span>ファイルを読み取り専用にする</label>
+      <label class="choice-label"><input type="radio" name="q25" value="b"><span class="choice-icon">B</span>ディレクトリとその中身を再帰的（recursive）にすべて削除する</label>
+      <label class="choice-label"><input type="radio" name="q25" value="c"><span class="choice-icon">C</span>ファイルを別の場所に移動する</label>
+      <label class="choice-label"><input type="radio" name="q25" value="d"><span class="choice-icon">D</span>空のディレクトリのみを削除する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q25','b','<strong>rm のオプション：</strong><br>・<code>-r</code>（recursive）：ディレクトリとその中の全ファイルを再帰的に削除。<u>削除したファイルはゴミ箱に入らず完全に消えます</u>ので要注意。<br>・<code>-i</code>（interactive）：削除前に確認メッセージを表示<br>・<code>rmdir</code>：<u>空のディレクトリのみ</u>削除（中身があればエラー）<br>本番環境では <code>rm -ri</code> で確認しながら削除することが推奨されます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h25')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q25')">リセット</button>
+    </div>
+    <div class="hint-box" id="h25">-r = recursive（再帰的）。空のディレクトリ削除は <code>rmdir</code>。<code>rm -i</code> は削除前に確認します。</div>
+    <div class="feedback" id="f25"></div>
+  </div>
+
+  <div class="q-card" id="q26">
+    <div class="q-num">問題 26 ／ 選択式</div>
+    <div class="q-text"><code>echo 'Hello' > text.txt</code> の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q26" value="a"><span class="choice-icon">A</span>text.txt の内容を画面に出力する</label>
+      <label class="choice-label"><input type="radio" name="q26" value="b"><span class="choice-icon">B</span>文字列「Hello」を text.txt に上書き保存（リダイレクト）する</label>
+      <label class="choice-label"><input type="radio" name="q26" value="c"><span class="choice-icon">C</span>text.txt を削除して Hello というファイルを作る</label>
+      <label class="choice-label"><input type="radio" name="q26" value="d"><span class="choice-icon">D</span>text.txt に「Hello」を追記する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q26','b','<strong>リダイレクトの使い分け：</strong><br>・<code>></code>（上書きリダイレクト）：ファイルが存在すれば上書き、なければ新規作成<br>・<code>>></code>（追記リダイレクト）：ファイルが存在すれば末尾に追記、なければ新規作成<br>例：<code>echo \'abc\' > text.txt</code> は text.txt の内容を「abc」に上書き<br>例：<code>echo \'def\' >> text.txt</code> は text.txt の末尾に「def」を追記')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h26')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q26')">リセット</button>
+    </div>
+    <div class="hint-box" id="h26"><code>></code> は上書きリダイレクト。追記するには <code>>></code> を使います。</div>
+    <div class="feedback" id="f26"></div>
+  </div>
+
+  <div class="q-card" id="q27">
+    <div class="q-num">問題 27 ／ 選択式</div>
+    <div class="q-text">コマンドのマニュアル（使い方）を参照する方法として誤っているものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q27" value="a"><span class="choice-icon">A</span><code>man コマンド名</code></label>
+      <label class="choice-label"><input type="radio" name="q27" value="b"><span class="choice-icon">B</span><code>コマンド名 --help</code></label>
+      <label class="choice-label"><input type="radio" name="q27" value="c"><span class="choice-icon">C</span><code>コマンド名 -h</code>（コマンドによる）</label>
+      <label class="choice-label"><input type="radio" name="q27" value="d"><span class="choice-icon">D</span><code>コマンド名 --delete</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q27','d','<strong>--delete</strong> はマニュアル参照用のオプションではありません（削除などに使うコマンド固有の引数です）。<br>正しいマニュアル参照方法：<br>・<code>man コマンド名</code>：詳細なマニュアルページを表示（q で終了）<br>・<code>コマンド名 --help</code>：簡易ヘルプを標準出力に表示<br>・<code>コマンド名 -h</code>：コマンドによっては --help の短縮形として機能')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h27')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q27')">リセット</button>
+    </div>
+    <div class="hint-box" id="h27"><code>--delete</code> はマニュアル参照用オプションではありません。</div>
+    <div class="feedback" id="f27"></div>
+  </div>
+
+  <div class="q-card" id="q28">
+    <div class="q-num">問題 28 ／ 選択式</div>
+    <div class="q-text"><code>usermod -G グループ名 ユーザー名</code> の <code>-G</code> オプションの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q28" value="a"><span class="choice-icon">A</span>ユーザーのパスワードグループを変更する</label>
+      <label class="choice-label"><input type="radio" name="q28" value="b"><span class="choice-icon">B</span>ユーザーを指定した補助グループに所属させる</label>
+      <label class="choice-label"><input type="radio" name="q28" value="c"><span class="choice-icon">C</span>グループを削除する</label>
+      <label class="choice-label"><input type="radio" name="q28" value="d"><span class="choice-icon">D</span>グローバル設定を変更する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q28','b','<strong>usermod -G</strong>（Groups）はユーザーを<u>補助グループ（サブグループ）</u>に所属させるオプションです。<br>注意：<code>-G</code> のみだと既存の補助グループが上書きされます。既存グループを保持したまま追加するには <code>-aG</code> を使います。<br>例：<code>usermod -aG sudo tanaka</code>（tanakaをsudoグループに追加）<br>確認：<code>groups ユーザー名</code> で所属グループを確認できます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h28')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q28')">リセット</button>
+    </div>
+    <div class="hint-box" id="h28">-G は Groups（グループ）。<code>groups ユーザー名</code> でそのユーザーが所属するグループを確認できます。</div>
+    <div class="feedback" id="f28"></div>
+  </div>
+
+  <div class="q-card" id="q29">
+    <div class="q-num">問題 29 ／ 選択式</div>
+    <div class="q-text">システムを<strong>今すぐシャットダウン</strong>するコマンドはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q29" value="a"><span class="choice-icon">A</span><code>shutdown -r now</code></label>
+      <label class="choice-label"><input type="radio" name="q29" value="b"><span class="choice-icon">B</span><code>exit</code></label>
+      <label class="choice-label"><input type="radio" name="q29" value="c"><span class="choice-icon">C</span><code>shutdown -h now</code></label>
+      <label class="choice-label"><input type="radio" name="q29" value="d"><span class="choice-icon">D</span><code>reboot</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q29','c','<strong>shutdown コマンドのオプション：</strong><br>・<code>-h</code>（halt）：システムを停止（シャットダウン）<br>・<code>-r</code>（reboot）：システムを再起動<br>・<code>now</code>：すぐに実行（時間指定なし）<br>例：<code>shutdown -h now</code>→即シャットダウン<br>例：<code>shutdown -h 22:00</code>→22時にシャットダウン<br>・<code>exit</code>：現在のシェルやSSHセッションを終了するだけ（シャットダウンではない）<br>・<code>reboot</code>：再起動コマンド')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h29')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q29')">リセット</button>
+    </div>
+    <div class="hint-box" id="h29">-h = halt（停止）、-r = reboot（再起動）。exit はシェルを終了するだけです。</div>
+    <div class="feedback" id="f29"></div>
+  </div>
+
+  <div class="q-card" id="q30">
+    <div class="q-num">問題 30 ／ 選択式</div>
+    <div class="q-text"><code>chgrp</code> コマンドの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q30" value="a"><span class="choice-icon">A</span>ファイルのパーミッションを変更する</label>
+      <label class="choice-label"><input type="radio" name="q30" value="b"><span class="choice-icon">B</span>ファイルやディレクトリの所有グループを変更する</label>
+      <label class="choice-label"><input type="radio" name="q30" value="c"><span class="choice-icon">C</span>グループを新規作成する</label>
+      <label class="choice-label"><input type="radio" name="q30" value="d"><span class="choice-icon">D</span>グループのパスワードを変更する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q30','b','<strong>chgrp</strong>（change group）はファイル・ディレクトリの<u>所有グループを変更</u>するコマンドです。<br>例：<code>chgrp developers file.txt</code><br>関連コマンドとの区別：<br>・<code>chmod</code>（change mode）→ パーミッション（権限）の変更<br>・<code>chown</code>（change owner）→ 所有者の変更（<code>chown user:group file</code> でオーナーとグループを同時変更可）<br>・<code>groupadd</code> → グループの新規作成')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h30')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q30')">リセット</button>
+    </div>
+    <div class="hint-box" id="h30">chgrp = change group。chown = change owner でオーナー変更もできます。</div>
+    <div class="feedback" id="f30"></div>
+  </div>
+
+  <div class="q-card" id="q31">
+    <div class="q-num">問題 31 ／ 選択式</div>
+    <div class="q-text">ファイルを<strong>別の場所に移動</strong>、または<strong>名前変更</strong>するコマンドはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q31" value="a"><span class="choice-icon">A</span><code>cp</code></label>
+      <label class="choice-label"><input type="radio" name="q31" value="b"><span class="choice-icon">B</span><code>rm</code></label>
+      <label class="choice-label"><input type="radio" name="q31" value="c"><span class="choice-icon">C</span><code>mv</code></label>
+      <label class="choice-label"><input type="radio" name="q31" value="d"><span class="choice-icon">D</span><code>mkdir</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q31','c','<strong>mv</strong>（move）はファイルの移動と名前変更の両方に使います。<br>・移動：<code>mv file.txt /tmp/</code>（/tmp/へ移動）<br>・名前変更：<code>mv old.txt new.txt</code>（同じ場所でリネーム）<br>関連コマンド：<br>・<code>cp</code>（copy）：コピー。元ファイルは残る<br>・<code>rm</code>（remove）：削除<br>・<code>mkdir</code>（make directory）：ディレクトリ作成')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h31')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q31')">リセット</button>
+    </div>
+    <div class="hint-box" id="h31">mv = move。cp = copy（コピー）、rm = remove（削除）と区別しましょう。</div>
+    <div class="feedback" id="f31"></div>
+  </div>
+
+  <div class="q-card" id="q32">
+    <div class="q-num">問題 32 ／ 虫食い</div>
+    <div class="q-text">chmod のパーミッション記号の意味を答えよ。<br>
+    <code>r</code> ＝ ？ &nbsp;／&nbsp; <code>w</code> ＝ ？ &nbsp;／&nbsp; <code>x</code> ＝ ？</div>
+    <input class="fill-input" id="q32a" type="text" placeholder="r の意味（日本語）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q32b" type="text" placeholder="w の意味（日本語）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q32c" type="text" placeholder="x の意味（日本語）">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q32',[{id:'q32a',ans:'読み取り',alt:['read','読み込み','参照']},{id:'q32b',ans:'書き込み',alt:['write','書き']},{id:'q32c',ans:'実行',alt:['execute','実行権限']}],'f32','<strong>r</strong>（read：読み取り）：ファイルの内容を読める。ディレクトリ内のファイル一覧を確認できる<br><strong>w</strong>（write：書き込み）：ファイルの内容を変更・削除できる。ディレクトリへのファイル追加・削除ができる<br><strong>x</strong>（execute：実行）：ファイルをプログラムとして実行できる。ディレクトリには cd で入ることができる<br><code>ls -l</code> の結果例：<code>-rwxr-xr--</code> → 所有者:rwx / グループ:r-x / その他:r--')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h32')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q32a','q32b','q32c'],'f32')">リセット</button>
+    </div>
+    <div class="hint-box" id="h32">r=read、w=write、x=execute の頭文字です。</div>
+    <div class="feedback" id="f32"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション③ ディレクトリ ===================== -->
+<div class="section" id="sec-dir">
+  <div class="section-title">📁 ③ Linuxディレクトリ構成 <span class="badge">問 33〜40</span></div>
+
+  <div class="q-card" id="q33">
+    <div class="q-num">問題 33 ／ 選択式</div>
+    <div class="q-text">Linuxの <code>/etc</code> ディレクトリに格納されているものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q33" value="a"><span class="choice-icon">A</span>一般ユーザーのホームディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q33" value="b"><span class="choice-icon">B</span>システム全体の設定ファイル</label>
+      <label class="choice-label"><input type="radio" name="q33" value="c"><span class="choice-icon">C</span>システムログなどの可変データ</label>
+      <label class="choice-label"><input type="radio" name="q33" value="d"><span class="choice-icon">D</span>基本的なコマンド実行ファイル</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q33','b','<strong>/etc</strong>（et cetera：設定など）は<u>システム全体の設定ファイル</u>が集まるディレクトリです。<br>代表的なファイル：<br>・<code>/etc/passwd</code>：ユーザーアカウント情報<br>・<code>/etc/hostname</code>：ホスト名<br>・<code>/etc/ssh/sshd_config</code>：SSHサーバー設定<br>・<code>/etc/group</code>：グループ情報<br>テキスト形式の設定ファイルが多く、viなどで直接編集します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h33')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q33')">リセット</button>
+    </div>
+    <div class="hint-box" id="h33">/etc/passwd や /etc/hostname など、各種設定ファイルが集まる場所です。</div>
+    <div class="feedback" id="f33"></div>
+  </div>
+
+  <div class="q-card" id="q34">
+    <div class="q-num">問題 34 ／ 選択式</div>
+    <div class="q-text"><code>/var</code> ディレクトリの主な用途はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q34" value="a"><span class="choice-icon">A</span>システムの起動に必要な基本コマンド</label>
+      <label class="choice-label"><input type="radio" name="q34" value="b"><span class="choice-icon">B</span>rootユーザーのホームディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q34" value="c"><span class="choice-icon">C</span>ログファイル・スプールなど頻繁に変化するデータ</label>
+      <label class="choice-label"><input type="radio" name="q34" value="d"><span class="choice-icon">D</span>ユーザーがインストールするアプリケーション</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q34','c','<strong>/var</strong>（variable：可変）は<u>頻繁に変化するデータ</u>を格納するディレクトリです。<br>代表的なサブディレクトリ：<br>・<code>/var/log/</code>：syslog・apache2・authなどシステムログ<br>・<code>/var/www/</code>：Webサーバーのドキュメントルート（Apache等）<br>・<code>/var/spool/</code>：印刷待ちやメールのスプールデータ<br>トラブル発生時は /var/log/ を確認するのが基本です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h34')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q34')">リセット</button>
+    </div>
+    <div class="hint-box" id="h34">var = variable（可変）。/var/log/ にシステムのログが保存されます。</div>
+    <div class="feedback" id="f34"></div>
+  </div>
+
+  <div class="q-card" id="q35">
+    <div class="q-num">問題 35 ／ 選択式</div>
+    <div class="q-text">一般ユーザーの個人ファイルが格納されるディレクトリはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q35" value="a"><span class="choice-icon">A</span><code>/root</code></label>
+      <label class="choice-label"><input type="radio" name="q35" value="b"><span class="choice-icon">B</span><code>/usr</code></label>
+      <label class="choice-label"><input type="radio" name="q35" value="c"><span class="choice-icon">C</span><code>/home</code></label>
+      <label class="choice-label"><input type="radio" name="q35" value="d"><span class="choice-icon">D</span><code>/bin</code></label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q35','c','<strong>/home</strong> は一般ユーザーの個人ディレクトリが格納される場所です。<br>例：ユーザー「tanaka」のホームは <code>/home/tanaka/</code><br>・<strong>/root</strong>：rootユーザー専用のホームディレクトリ（一般ユーザーの /home とは分離されています）<br>・<strong>/usr</strong>：ユーザーが利用するアプリケーション・ライブラリ（Unix System Resources）<br>・<strong>/bin</strong>：ls, cp などの基本コマンド実行ファイル')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h35')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q35')">リセット</button>
+    </div>
+    <div class="hint-box" id="h35">/home/username/ が各ユーザーのホームディレクトリです。/root は root ユーザー専用です。</div>
+    <div class="feedback" id="f35"></div>
+  </div>
+
+  <div class="q-card" id="q36">
+    <div class="q-num">問題 36 ／ 選択式</div>
+    <div class="q-text"><code>/bin</code> ディレクトリの説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q36" value="a"><span class="choice-icon">A</span>システムの設定ファイルを保管する</label>
+      <label class="choice-label"><input type="radio" name="q36" value="b"><span class="choice-icon">B</span>ls, cp, mv など一般ユーザーが使う基本コマンドの実行ファイルが格納される</label>
+      <label class="choice-label"><input type="radio" name="q36" value="c"><span class="choice-icon">C</span>共有ライブラリファイルが格納される</label>
+      <label class="choice-label"><input type="radio" name="q36" value="d"><span class="choice-icon">D</span>ユーザーがインストールしたソフトウェアが格納される</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q36','b','<strong>/bin</strong>（binary）はシステムに必要な<u>基本コマンドの実行ファイル</u>が格納されます。<br>例：ls, cp, mv, cat, echo, sh など<br>関連ディレクトリ：<br>・<code>/sbin</code>：システム管理者用コマンド（ifconfig, shutdownなど）<br>・<code>/usr/bin</code>：一般ユーザー向けの追加コマンド<br>・<code>/usr/local/bin</code>：管理者が独自にインストールしたコマンド<br>・<code>/lib</code>：共有ライブラリ（.so ファイル）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h36')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q36')">リセット</button>
+    </div>
+    <div class="hint-box" id="h36">bin = binary（バイナリ実行ファイル）。lib = library（ライブラリ）です。</div>
+    <div class="feedback" id="f36"></div>
+  </div>
+
+  <div class="q-card" id="q37">
+    <div class="q-num">問題 37 ／ 選択式</div>
+    <div class="q-text"><code>/usr</code> ディレクトリの説明として最も適切なものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q37" value="a"><span class="choice-icon">A</span>一般ユーザーのホームディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q37" value="b"><span class="choice-icon">B</span>ユーザーが利用するアプリケーションやライブラリなど読み取り専用の共有データを格納する</label>
+      <label class="choice-label"><input type="radio" name="q37" value="c"><span class="choice-icon">C</span>システムログを格納する</label>
+      <label class="choice-label"><input type="radio" name="q37" value="d"><span class="choice-icon">D</span>デバイスファイルを格納する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q37','b','<strong>/usr</strong>（Unix System Resources）はシステムにインストールされた<u>アプリケーション・ライブラリの共有データ</u>を格納します。<br>・<code>/usr/bin</code>：一般ユーザー向け追加コマンド<br>・<code>/usr/lib</code>：共有ライブラリ<br>・<code>/usr/local</code>：管理者がローカルにインストールしたソフトウェア<br>・<code>/usr/share</code>：ドキュメント・アイコンなどの共有データ<br>※デバイスファイルは <code>/dev</code> に格納されます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h37')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q37')">リセット</button>
+    </div>
+    <div class="hint-box" id="h37">/usr/bin, /usr/lib など、システム管理者がインストールしたプログラムが入ります。</div>
+    <div class="feedback" id="f37"></div>
+  </div>
+
+  <div class="q-card" id="q38">
+    <div class="q-num">問題 38 ／ 選択式</div>
+    <div class="q-text">Linuxのディレクトリとその役割の組み合わせで<strong>誤っているもの</strong>はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q38" value="a"><span class="choice-icon">A</span><code>/etc</code> ＝ 設定ファイル</label>
+      <label class="choice-label"><input type="radio" name="q38" value="b"><span class="choice-icon">B</span><code>/home</code> ＝ 一般ユーザーの個人ディレクトリ</label>
+      <label class="choice-label"><input type="radio" name="q38" value="c"><span class="choice-icon">C</span><code>/lib</code> ＝ システムログ</label>
+      <label class="choice-label"><input type="radio" name="q38" value="d"><span class="choice-icon">D</span><code>/var</code> ＝ 可変データ（ログ等）</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q38','c','<strong>/lib</strong>（library）は<u>共有ライブラリ（.soファイル）</u>が格納される場所です。システムログではありません。<br>システムログは <code>/var/log/</code> に格納されます。<br>各ディレクトリの正しい用途：<br>・/etc ＝ 設定ファイル ✅<br>・/home ＝ 一般ユーザーの個人ディレクトリ ✅<br>・/lib ＝ 共有ライブラリ（誤りはここ）❌<br>・/var ＝ 可変データ・ログ ✅')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h38')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q38')">リセット</button>
+    </div>
+    <div class="hint-box" id="h38">/lib は共有ライブラリが格納される場所です。ログは /var/log/ です。</div>
+    <div class="feedback" id="f38"></div>
+  </div>
+
+  <div class="q-card" id="q39">
+    <div class="q-num">問題 39 ／ 選択式</div>
+    <div class="q-text">LAMPサーバーの「LAMP」とは何の略か？正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q39" value="a"><span class="choice-icon">A</span>Linux・Apache・MySQL(MariaDB)・PHP</label>
+      <label class="choice-label"><input type="radio" name="q39" value="b"><span class="choice-icon">B</span>Linux・Amazon・MongoDB・Python</label>
+      <label class="choice-label"><input type="radio" name="q39" value="c"><span class="choice-icon">C</span>Lynux・Apache・MariaDB・Perl</label>
+      <label class="choice-label"><input type="radio" name="q39" value="d"><span class="choice-icon">D</span>Linux・Angular・MySQL・PostgreSQL</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q39','a','<strong>LAMP</strong>は Webアプリケーションサーバーの定番構成です。<br>・<strong>L</strong>inux：OS<br>・<strong>A</strong>pache：Webサーバー（HTTPリクエストを処理）<br>・<strong>M</strong>ySQL / MariaDB：リレーショナルデータベース<br>・<strong>P</strong>HP（または Perl / Python）：サーバーサイドスクリプト言語<br>この4つを組み合わせることで、動的なWebサイト・Webアプリを構築できます。WordPress等のCMSもLAMP環境で動作します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h39')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q39')">リセット</button>
+    </div>
+    <div class="hint-box" id="h39">Webサーバー（Apache）、DB（MySQL/MariaDB）、スクリプト言語（PHP）の組み合わせです。</div>
+    <div class="feedback" id="f39"></div>
+  </div>
+
+  <div class="q-card" id="q40">
+    <div class="q-num">問題 40 ／ 選択式</div>
+    <div class="q-text">CentOS（現Rocky Linux等）が属するLinuxディストリビューション系統はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q40" value="a"><span class="choice-icon">A</span>Debian系</label>
+      <label class="choice-label"><input type="radio" name="q40" value="b"><span class="choice-icon">B</span>Arch系</label>
+      <label class="choice-label"><input type="radio" name="q40" value="c"><span class="choice-icon">C</span>RedHat系</label>
+      <label class="choice-label"><input type="radio" name="q40" value="d"><span class="choice-icon">D</span>Slackware系</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q40','c','Linux ディストリビューションの主な系統：<br><strong>RedHat系</strong>：CentOS（サポート終了）・Rocky Linux・AlmaLinux・RHEL・Fedora<br>→ パッケージ管理：<code>yum</code> / <code>dnf</code>、パッケージ形式：.rpm<br><strong>Debian系</strong>：Debian・Ubuntu・Linux Mint<br>→ パッケージ管理：<code>apt-get</code> / <code>apt</code>、パッケージ形式：.deb<br>CentOS は2021年末にサポート終了し、後継として Rocky Linux や AlmaLinux が使われています。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h40')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q40')">リセット</button>
+    </div>
+    <div class="hint-box" id="h40">RedHat系はyum/dnfコマンド。Debian系（Ubuntu等）はapt-getコマンドを使います。</div>
+    <div class="feedback" id="f40"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション④ 開発工程 ===================== -->
+<div class="section" id="sec-dev">
+  <div class="section-title">🏗️ ④ システム開発工程・役割 <span class="badge">問 41〜52</span></div>
+
+  <div class="q-card" id="q41">
+    <div class="q-num">問題 41 ／ 選択式</div>
+    <div class="q-text">システム開発の工程を正しい順番に並べたものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q41" value="a"><span class="choice-icon">A</span>要求分析 → 要件定義 → 基本設計 → 詳細設計 → 実装 → テスト → 納品</label>
+      <label class="choice-label"><input type="radio" name="q41" value="b"><span class="choice-icon">B</span>基本設計 → 要件定義 → 要求分析 → テスト → 実装 → 詳細設計 → 納品</label>
+      <label class="choice-label"><input type="radio" name="q41" value="c"><span class="choice-icon">C</span>テスト → 実装 → 設計 → 要件定義 → 納品</label>
+      <label class="choice-label"><input type="radio" name="q41" value="d"><span class="choice-icon">D</span>要件定義 → テスト → 設計 → 実装 → 納品</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q41','a','ウォーターフォールモデルの工程順序：<br>① <strong>要求分析</strong>：顧客の要望・課題をヒアリング<br>② <strong>要件定義</strong>：システムが満たすべき要件を文書化<br>③ <strong>基本設計</strong>：システム全体の構造・画面・インターフェース設計<br>④ <strong>詳細設計</strong>：クラス図・DB設計など実装レベルの詳細設計<br>⑤ <strong>実装（製造）</strong>：プログラミング・コーディング<br>⑥ <strong>テスト</strong>：単体→結合→システムテスト<br>⑦ <strong>納品</strong>：リリース・引き渡し')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h41')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q41')">リセット</button>
+    </div>
+    <div class="hint-box" id="h41">上流（何を作るか）→ 中流（どう作るか）→ 下流（作る・確認）の順番です。</div>
+    <div class="feedback" id="f41"></div>
+  </div>
+
+  <div class="q-card" id="q42">
+    <div class="q-num">問題 42 ／ 選択式</div>
+    <div class="q-text">プロジェクトマネージャー（PM）の主な役割として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q42" value="a"><span class="choice-icon">A</span>実際のプログラムのコーディングを行う</label>
+      <label class="choice-label"><input type="radio" name="q42" value="b"><span class="choice-icon">B</span>プロジェクト全体のスケジュール・品質・コストを管理し責任を持つ</label>
+      <label class="choice-label"><input type="radio" name="q42" value="c"><span class="choice-icon">C</span>詳細設計書を作成する</label>
+      <label class="choice-label"><input type="radio" name="q42" value="d"><span class="choice-icon">D</span>テスト仕様書を作成してテストを実施する</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q42','b','<strong>PM（プロジェクトマネージャー）</strong>はプロジェクト全体の責任者です。<br>主な役割：<br>・QCD（Quality品質・Cost費用・Delivery納期）の管理<br>・顧客・関係者との調整・報告<br>・リスク管理と課題解決<br>・メンバーのアサインとリソース管理<br>「期待通りのシステムを・期日通りに・予定された資源の範囲内で作る」がプロジェクトの最終目標です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h42')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q42')">リセット</button>
+    </div>
+    <div class="hint-box" id="h42">PM（プロジェクトマネージャー）は「期待通りのものを、期日通りに、予算内で」を実現する責任者です。</div>
+    <div class="feedback" id="f42"></div>
+  </div>
+
+  <div class="q-card" id="q43">
+    <div class="q-num">問題 43 ／ 選択式</div>
+    <div class="q-text">SE（システムエンジニア）の主な担当工程として最も適切なものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q43" value="a"><span class="choice-icon">A</span>要件定義・基本設計・詳細設計などの上流〜中流工程</label>
+      <label class="choice-label"><input type="radio" name="q43" value="b"><span class="choice-icon">B</span>コーディングのみ</label>
+      <label class="choice-label"><input type="radio" name="q43" value="c"><span class="choice-icon">C</span>最終的な納品作業のみ</label>
+      <label class="choice-label"><input type="radio" name="q43" value="d"><span class="choice-icon">D</span>プロジェクト全体の予算管理</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q43','a','開発チームの役割分担：<br><strong>PM（プロジェクトマネージャー）</strong>：プロジェクト全体の管理・責任<br><strong>PL（プロジェクトリーダー）</strong>：PMの下でチームをまとめ、技術面をリード<br><strong>SE（システムエンジニア）</strong>：要件定義・基本設計・詳細設計などの上流〜中流工程を担当<br><strong>PG（プログラマー）</strong>：詳細設計書をもとにコーディング・実装を担当<br>実際の現場ではSEがPGを兼ねることも多いです。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h43')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q43')">リセット</button>
+    </div>
+    <div class="hint-box" id="h43">PG（プログラマー）が実装・コーディングを担当します。SEとPGの役割の違いを押さえましょう。</div>
+    <div class="feedback" id="f43"></div>
+  </div>
+
+  <div class="q-card" id="q44">
+    <div class="q-num">問題 44 ／ 選択式</div>
+    <div class="q-text"><strong>要件定義</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q44" value="a"><span class="choice-icon">A</span>プログラムの詳細な処理フローを記述する工程</label>
+      <label class="choice-label"><input type="radio" name="q44" value="b"><span class="choice-icon">B</span>顧客の要求を整理し、システムが満たすべき要件を明確に定義する工程</label>
+      <label class="choice-label"><input type="radio" name="q44" value="c"><span class="choice-icon">C</span>完成したシステムのバグを発見する工程</label>
+      <label class="choice-label"><input type="radio" name="q44" value="d"><span class="choice-icon">D</span>データベースのテーブルを設計する工程</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q44','b','<strong>要件定義</strong>は「何を作るか」を確定させる<u>最も重要な上流工程</u>です。<br>ここでの定義ミスは後工程での手戻りコストが非常に大きくなります。<br>成果物：<strong>要件定義書</strong>（機能要件・非機能要件を記載）<br>・<strong>機能要件</strong>：ログイン機能・検索機能など「何ができるか」<br>・<strong>非機能要件</strong>：応答速度・セキュリティ・可用性など「どのくらいのレベルで動くか」')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h44')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q44')">リセット</button>
+    </div>
+    <div class="hint-box" id="h44">「何を作るか」を確定させる最も重要な上流工程です。成果物は要件定義書。</div>
+    <div class="feedback" id="f44"></div>
+  </div>
+
+  <div class="q-card" id="q45">
+    <div class="q-num">問題 45 ／ 選択式</div>
+    <div class="q-text"><strong>機能要件</strong>と<strong>非機能要件</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q45" value="a"><span class="choice-icon">A</span>機能要件＝性能・セキュリティ等 ／ 非機能要件＝業務上必要な機能</label>
+      <label class="choice-label"><input type="radio" name="q45" value="b"><span class="choice-icon">B</span>機能要件＝システムが行う業務処理・機能 ／ 非機能要件＝性能・可用性・セキュリティ・保守性など</label>
+      <label class="choice-label"><input type="radio" name="q45" value="c"><span class="choice-icon">C</span>どちらも同じ意味で区別はない</label>
+      <label class="choice-label"><input type="radio" name="q45" value="d"><span class="choice-icon">D</span>機能要件＝デザイン ／ 非機能要件＝データベース設計</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q45','b','<strong>機能要件</strong>（Functional Requirements）：「何ができるか」<br>例：ログイン機能・商品検索・注文処理・メール送信など<br><strong>非機能要件</strong>（Non-Functional Requirements）：「どのくらいのレベルで動くか」<br>例：・性能（1秒以内に応答）・可用性（99.9%稼働）・セキュリティ（暗号化）・保守性・拡張性など<br>要件定義書にはこの両方を記載します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h45')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q45')">リセット</button>
+    </div>
+    <div class="hint-box" id="h45">機能要件＝「何ができるか」、非機能要件＝「どのくらい速く・安全に動くか」などです。</div>
+    <div class="feedback" id="f45"></div>
+  </div>
+
+  <div class="q-card" id="q46">
+    <div class="q-num">問題 46 ／ 選択式</div>
+    <div class="q-text"><strong>基本設計書</strong>に含まれるものとして最も適切なものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q46" value="a"><span class="choice-icon">A</span>クラス図・データフロー図・テーブル定義書</label>
+      <label class="choice-label"><input type="radio" name="q46" value="b"><span class="choice-icon">B</span>機能要件・非機能要件・ER図・CRUD図・インタフェース図</label>
+      <label class="choice-label"><input type="radio" name="q46" value="c"><span class="choice-icon">C</span>テスト仕様書・不具合管理表</label>
+      <label class="choice-label"><input type="radio" name="q46" value="d"><span class="choice-icon">D</span>ソースコード・コメント</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q46','b','工程別の主な成果物：<br><strong>基本設計書</strong>（外部設計）：機能要件・非機能要件・ER図・CRUD図・インタフェース図・画面遷移図など「ユーザー視点の設計」<br><strong>詳細設計書</strong>（内部設計）：クラス図・データフロー図・画面設計書・テーブル定義書など「実装レベルの設計」<br><strong>テスト工程</strong>：テスト仕様書・不具合管理表')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h46')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q46')">リセット</button>
+    </div>
+    <div class="hint-box" id="h46">詳細設計書にはクラス図・データフロー等が含まれます。工程ごとの成果物を区別しましょう。</div>
+    <div class="feedback" id="f46"></div>
+  </div>
+
+  <div class="q-card" id="q47">
+    <div class="q-num">問題 47 ／ 選択式</div>
+    <div class="q-text">システム開発プロジェクトの最終的な目標として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q47" value="a"><span class="choice-icon">A</span>できるだけ多くのバグを発見すること</label>
+      <label class="choice-label"><input type="radio" name="q47" value="b"><span class="choice-icon">B</span>期待通りのシステムを・期日通りに・予定された資源（人・もの・費用）の範囲内で作ること</label>
+      <label class="choice-label"><input type="radio" name="q47" value="c"><span class="choice-icon">C</span>最新の技術をすべて取り入れること</label>
+      <label class="choice-label"><input type="radio" name="q47" value="d"><span class="choice-icon">D</span>プログラマーの技術力を向上させること</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q47','b','システム開発プロジェクトの最終目標は <strong>QCD</strong> を守ることです：<br>・<strong>Q</strong>（Quality：品質）：期待通りの機能・品質のシステム<br>・<strong>C</strong>（Cost：費用）：予定された予算・資源（人・もの・費用）の範囲内<br>・<strong>D</strong>（Delivery：納期）：期日通りに納品<br>この3つのバランスを保つことがPMの最大の使命であり、プロジェクト成功の基準です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h47')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q47')">リセット</button>
+    </div>
+    <div class="hint-box" id="h47">QCD（Quality品質・Cost費用・Delivery納期）を守ることがプロジェクトの基本目標です。</div>
+    <div class="feedback" id="f47"></div>
+  </div>
+
+  <div class="q-card" id="q48">
+    <div class="q-num">問題 48 ／ 選択式</div>
+    <div class="q-text"><strong>詳細設計書</strong>に含まれるものとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q48" value="a"><span class="choice-icon">A</span>クラス図・データフロー図・画面設計書・テーブル定義書</label>
+      <label class="choice-label"><input type="radio" name="q48" value="b"><span class="choice-icon">B</span>ER図・CRUD図・インタフェース図</label>
+      <label class="choice-label"><input type="radio" name="q48" value="c"><span class="choice-icon">C</span>不具合管理表・テスト仕様書</label>
+      <label class="choice-label"><input type="radio" name="q48" value="d"><span class="choice-icon">D</span>要件定義書・機能要件一覧</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q48','a','<strong>詳細設計書（内部設計書）</strong>の主な成果物：<br>・<strong>クラス図</strong>（機能分割定義）：クラスの構造と関係<br>・<strong>データフロー図</strong>：データの流れ<br>・<strong>画面設計書</strong>：各画面の詳細レイアウト・入出力項目<br>・<strong>バッチ処理設計書</strong>：夜間バッチ等の処理設計<br>・<strong>テーブル定義書</strong>：DBテーブルのカラム・型・制約<br>詳細設計はPGがコーディングを始めるための「設計図」となります。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h48')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q48')">リセット</button>
+    </div>
+    <div class="hint-box" id="h48">詳細設計では「どう実装するか」を詳細に定義します。クラス図や画面設計書が作られます。</div>
+    <div class="feedback" id="f48"></div>
+  </div>
+
+  <div class="q-card" id="q49">
+    <div class="q-num">問題 49 ／ 選択式</div>
+    <div class="q-text">PLとは何の略か？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q49" value="a"><span class="choice-icon">A</span>Program Language（プログラム言語）</label>
+      <label class="choice-label"><input type="radio" name="q49" value="b"><span class="choice-icon">B</span>Project Leader（プロジェクトリーダー）</label>
+      <label class="choice-label"><input type="radio" name="q49" value="c"><span class="choice-icon">C</span>Process Layer（プロセス層）</label>
+      <label class="choice-label"><input type="radio" name="q49" value="d"><span class="choice-icon">D</span>Product Lead（製品責任者）</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q49','b','<strong>PL（Project Leader：プロジェクトリーダー）</strong><br>PMの下でチームの技術面をリードし、メンバーの作業を調整・管理する役割です。<br>IT職種の略語まとめ：<br>・<strong>PM</strong>：Project Manager（プロジェクトマネージャー）<br>・<strong>PL</strong>：Project Leader（プロジェクトリーダー）<br>・<strong>SE</strong>：System Engineer（システムエンジニア）<br>・<strong>PG</strong>：Programmer（プログラマー）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h49')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q49')">リセット</button>
+    </div>
+    <div class="hint-box" id="h49">PM(マネージャー)の下でチームをまとめ、技術面をリードする役割です。</div>
+    <div class="feedback" id="f49"></div>
+  </div>
+
+  <div class="q-card" id="q50">
+    <div class="q-num">問題 50 ／ 選択式</div>
+    <div class="q-text"><strong>CRUD図</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q50" value="a"><span class="choice-icon">A</span>画面遷移のフローを示す図</label>
+      <label class="choice-label"><input type="radio" name="q50" value="b"><span class="choice-icon">B</span>各機能がデータに対してCreate/Read/Update/Deleteのどの操作をするかを示す図</label>
+      <label class="choice-label"><input type="radio" name="q50" value="c"><span class="choice-icon">C</span>クラス間の継承関係を示す図</label>
+      <label class="choice-label"><input type="radio" name="q50" value="d"><span class="choice-icon">D</span>ネットワークの物理的な接続を示す図</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q50','b','<strong>CRUD図</strong>は、システムの各機能がどのデータ（テーブル）に対して何の操作をするかを一覧で示す図です。<br>・<strong>C</strong>reate（作成）：INSERT<br>・<strong>R</strong>ead（読み取り）：SELECT<br>・<strong>U</strong>pdate（更新）：UPDATE<br>・<strong>D</strong>elete（削除）：DELETE<br>横軸に機能、縦軸にテーブルを並べたマトリクス形式が一般的です。設計漏れや重複の確認に役立ちます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h50')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q50')">リセット</button>
+    </div>
+    <div class="hint-box" id="h50">CRUD = Create（作成）Read（読込）Update（更新）Delete（削除）の頭文字です。</div>
+    <div class="feedback" id="f50"></div>
+  </div>
+
+  <div class="q-card" id="q51">
+    <div class="q-num">問題 51 ／ 選択式</div>
+    <div class="q-text"><strong>ER図</strong>（Entity-Relationship Diagram）の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q51" value="a"><span class="choice-icon">A</span>クラスとメソッドの関係を示す図</label>
+      <label class="choice-label"><input type="radio" name="q51" value="b"><span class="choice-icon">B</span>データベースのエンティティ（テーブル）とその関連（リレーション）を示す図</label>
+      <label class="choice-label"><input type="radio" name="q51" value="c"><span class="choice-icon">C</span>処理の時系列の流れを示す図</label>
+      <label class="choice-label"><input type="radio" name="q51" value="d"><span class="choice-icon">D</span>ネットワーク上のサーバー配置を示す図</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q51','b','<strong>ER図（Entity-Relationship Diagram）</strong>はデータベース設計の基本図です。<br>・<strong>エンティティ（Entity）</strong>：テーブルに対応する実体（例：顧客、商品、注文）<br>・<strong>リレーション（Relationship）</strong>：テーブル間の関係（1対1 / 1対多 / 多対多）<br>・<strong>属性（Attribute）</strong>：テーブルのカラム（名前・ID・日付など）<br>基本設計書に含まれ、後にテーブル定義書へ詳細化されます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h51')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q51')">リセット</button>
+    </div>
+    <div class="hint-box" id="h51">データベース設計に使われ、テーブル間の「1対多」などの関係を視覚化します。</div>
+    <div class="feedback" id="f51"></div>
+  </div>
+
+  <div class="q-card" id="q52">
+    <div class="q-num">問題 52 ／ 虫食い</div>
+    <div class="q-text">プロジェクトの職種の略語を日本語で答えよ。<br>
+    PM ＝ ？ &nbsp;／&nbsp; PL ＝ ？ &nbsp;／&nbsp; SE ＝ ？ &nbsp;／&nbsp; PG ＝ ？</div>
+    <input class="fill-input" id="q52a" type="text" placeholder="PM の正式名称（日本語）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q52b" type="text" placeholder="PL の正式名称（日本語）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q52c" type="text" placeholder="SE の正式名称（日本語）">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q52d" type="text" placeholder="PG の正式名称（日本語）">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q52',[{id:'q52a',ans:'プロジェクトマネージャー',alt:['プロジェクト・マネージャー','Project Manager']},{id:'q52b',ans:'プロジェクトリーダー',alt:['プロジェクト・リーダー','Project Leader']},{id:'q52c',ans:'システムエンジニア',alt:['システム・エンジニア','System Engineer']},{id:'q52d',ans:'プログラマー',alt:['プログラマ','Programmer']}],'f52','役割の階層：PM（管理全体）→ PL（技術リード）→ SE（設計）→ PG（実装）<br><strong>PM</strong>：Project Manager。QCDの管理責任者<br><strong>PL</strong>：Project Leader。PMの下でチームをまとめる<br><strong>SE</strong>：System Engineer。要件定義〜設計を担当<br><strong>PG</strong>：Programmer。実装・コーディングを担当<br>実際の現場ではSE/PGを兼任するケースも多くあります。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h52')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q52a','q52b','q52c','q52d'],'f52')">リセット</button>
+    </div>
+    <div class="hint-box" id="h52">PM=管理者、PL=リーダー、SE=設計者、PG=実装者 というイメージです。</div>
+    <div class="feedback" id="f52"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション⑤ UML ===================== -->
+<div class="section" id="sec-uml">
+  <div class="section-title">📐 ⑤ UML・設計図 <span class="badge">問 53〜60</span></div>
+
+  <div class="q-card" id="q53">
+    <div class="q-num">問題 53 ／ 選択式</div>
+    <div class="q-text">UML（Unified Modeling Language）の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q53" value="a"><span class="choice-icon">A</span>Webページを作成するためのマークアップ言語</label>
+      <label class="choice-label"><input type="radio" name="q53" value="b"><span class="choice-icon">B</span>ソフトウェアの設計を視覚的に表現するための統一モデリング言語</label>
+      <label class="choice-label"><input type="radio" name="q53" value="c"><span class="choice-icon">C</span>データベースを操作するための問い合わせ言語</label>
+      <label class="choice-label"><input type="radio" name="q53" value="d"><span class="choice-icon">D</span>Linuxのシェルスクリプト言語</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q53','b','<strong>UML（Unified Modeling Language）</strong>＝統一モデリング言語<br>ソフトウェアの設計・構造・動作を視覚的な図で表現するための国際標準規格（ISO/IEC 19501）です。<br>現在は UML 2.x が主流で、14種類の図が定義されています。<br>主な図：クラス図・オブジェクト図・シーケンス図・アクティビティ図・ユースケース図 など<br>設計者が共通の「言語」として使うことで、チーム間の認識齟齬を防ぎます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h53')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q53')">リセット</button>
+    </div>
+    <div class="hint-box" id="h53">Unified（統一された）Modeling（モデリング）Language（言語）。設計図の共通規格です。</div>
+    <div class="feedback" id="f53"></div>
+  </div>
+
+  <div class="q-card" id="q54">
+    <div class="q-num">問題 54 ／ 選択式</div>
+    <div class="q-text"><strong>クラス図</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q54" value="a"><span class="choice-icon">A</span>処理の時系列の順番を示す図</label>
+      <label class="choice-label"><input type="radio" name="q54" value="b"><span class="choice-icon">B</span>システム内のクラス（属性・操作）とその関係（継承・集約等）を示す静的構造図</label>
+      <label class="choice-label"><input type="radio" name="q54" value="c"><span class="choice-icon">C</span>ユーザーの操作手順を示す図</label>
+      <label class="choice-label"><input type="radio" name="q54" value="d"><span class="choice-icon">D</span>ネットワーク上の物理的な配置を示す図</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q54','b','<strong>クラス図（Class Diagram）</strong>はUMLの構造図の代表で、詳細設計の「機能分割定義」として使われます。<br>クラスは3段のボックスで表します：<br>① クラス名 ② 属性（フィールド・プロパティ） ③ 操作（メソッド）<br>クラス間の関係：<br>・<strong>継承（汎化）</strong>：「〜は〜の一種」<br>・<strong>集約・コンポジション</strong>：「〜は〜を持つ」<br>・<strong>依存・関連</strong>：「〜は〜を使う」')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h54')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q54')">リセット</button>
+    </div>
+    <div class="hint-box" id="h54">詳細設計の「機能分割定義」で使われる、オブジェクト指向設計の基本図です。</div>
+    <div class="feedback" id="f54"></div>
+  </div>
+
+  <div class="q-card" id="q55">
+    <div class="q-num">問題 55 ／ 選択式</div>
+    <div class="q-text"><strong>シーケンス図</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q55" value="a"><span class="choice-icon">A</span>クラスの継承関係を示す</label>
+      <label class="choice-label"><input type="radio" name="q55" value="b"><span class="choice-icon">B</span>オブジェクト間のメッセージのやり取りを時系列で示す図</label>
+      <label class="choice-label"><input type="radio" name="q55" value="c"><span class="choice-icon">C</span>データの流れを示す</label>
+      <label class="choice-label"><input type="radio" name="q55" value="d"><span class="choice-icon">D</span>システムの物理的な配置を示す</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q55','b','<strong>シーケンス図（Sequence Diagram）</strong>はUMLの振る舞い図の一つです。<br>・縦軸：時間の流れ（上から下）<br>・横軸：参加オブジェクト（アクター・クラスなど）<br>・矢印：オブジェクト間のメッセージ（メソッド呼び出し・レスポンス）<br>「ユーザーがログインボタンを押したとき、どのオブジェクトがどの順番で何を処理するか」のような処理の流れを時系列で可視化します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h55')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q55')">リセット</button>
+    </div>
+    <div class="hint-box" id="h55">縦軸が時間の流れ、横軸がオブジェクト。「誰が誰に何をいつ伝えるか」を示します。</div>
+    <div class="feedback" id="f55"></div>
+  </div>
+
+  <div class="q-card" id="q56">
+    <div class="q-num">問題 56 ／ 選択式</div>
+    <div class="q-text"><strong>アクティビティ図</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q56" value="a"><span class="choice-icon">A</span>データベースのテーブル間の関係を示す</label>
+      <label class="choice-label"><input type="radio" name="q56" value="b"><span class="choice-icon">B</span>業務フロー・処理の流れや分岐・並列処理を示すフローチャートに近い図</label>
+      <label class="choice-label"><input type="radio" name="q56" value="c"><span class="choice-icon">C</span>クラスとオブジェクトの属性を示す</label>
+      <label class="choice-label"><input type="radio" name="q56" value="d"><span class="choice-icon">D</span>ネットワーク構成を示す</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q56','b','<strong>アクティビティ図（Activity Diagram）</strong>はフローチャートに近い UML の振る舞い図です。<br>・<strong>アクション（処理）</strong>：角丸矩形で表現<br>・<strong>分岐（条件）</strong>：ひし形で表現<br>・<strong>並列処理</strong>：太い横線（フォーク・ジョイン）で表現<br>業務フローやユースケースの詳細化に使います。<br>例：ショッピングカートのチェックアウト処理の流れ、バッチ処理の分岐ロジックなど')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h56')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q56')">リセット</button>
+    </div>
+    <div class="hint-box" id="h56">activity（活動）の流れを示す図。業務フローやユースケースの詳細化に使います。</div>
+    <div class="feedback" id="f56"></div>
+  </div>
+
+  <div class="q-card" id="q57">
+    <div class="q-num">問題 57 ／ 選択式</div>
+    <div class="q-text">詳細設計書の「データフロー図」の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q57" value="a"><span class="choice-icon">A</span>システム内のデータの流れ（入力・処理・出力・格納）を視覚化した図</label>
+      <label class="choice-label"><input type="radio" name="q57" value="b"><span class="choice-icon">B</span>クラスの静的な構造を示す図</label>
+      <label class="choice-label"><input type="radio" name="q57" value="c"><span class="choice-icon">C</span>ユーザーインターフェースのデザイン図</label>
+      <label class="choice-label"><input type="radio" name="q57" value="d"><span class="choice-icon">D</span>ネットワークのパケットフローを示す図</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q57','a','<strong>データフロー図（DFD：Data Flow Diagram）</strong>はシステム内のデータの流れを可視化した図です。<br>4つの構成要素：<br>・<strong>プロセス</strong>（円/角丸）：データを変換・処理する機能<br>・<strong>データフロー</strong>（矢印）：データの流れる方向<br>・<strong>データストア</strong>（二本線）：データを格納する場所（DBなど）<br>・<strong>外部エンティティ</strong>（四角）：システム外部の人・システム')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h57')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q57')">リセット</button>
+    </div>
+    <div class="hint-box" id="h57">DFD（Data Flow Diagram）とも呼ばれます。データがどこから来てどこへ行くかを示します。</div>
+    <div class="feedback" id="f57"></div>
+  </div>
+
+  <div class="q-card" id="q58">
+    <div class="q-num">問題 58 ／ 選択式</div>
+    <div class="q-text">UMLの図の種類と用途の組み合わせで<strong>誤っているもの</strong>はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q58" value="a"><span class="choice-icon">A</span>クラス図 ＝ クラスの構造と関係</label>
+      <label class="choice-label"><input type="radio" name="q58" value="b"><span class="choice-icon">B</span>シーケンス図 ＝ 時系列のメッセージやり取り</label>
+      <label class="choice-label"><input type="radio" name="q58" value="c"><span class="choice-icon">C</span>アクティビティ図 ＝ データベースのテーブル設計</label>
+      <label class="choice-label"><input type="radio" name="q58" value="d"><span class="choice-icon">D</span>オブジェクト図 ＝ クラス図の特定時点のインスタンス状態</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q58','c','<strong>アクティビティ図</strong>は<u>業務フロー・処理の流れ</u>を示す図です。データベースのテーブル設計には使いません。<br>テーブル設計に使われる図・書類：ER図・テーブル定義書<br>正しい組み合わせの確認：<br>・クラス図 → クラスの静的構造 ✅<br>・シーケンス図 → 時系列メッセージ ✅<br>・アクティビティ図 → 業務フロー（テーブル設計ではない）❌<br>・オブジェクト図 → クラス図の実体（インスタンス）の状態 ✅')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h58')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q58')">リセット</button>
+    </div>
+    <div class="hint-box" id="h58">データベースのテーブル設計はER図・テーブル定義書で行います。アクティビティ図は業務フロー用です。</div>
+    <div class="feedback" id="f58"></div>
+  </div>
+
+  <div class="q-card" id="q59">
+    <div class="q-num">問題 59 ／ 選択式</div>
+    <div class="q-text">テーブル定義書の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q59" value="a"><span class="choice-icon">A</span>画面のレイアウトを定義した書類</label>
+      <label class="choice-label"><input type="radio" name="q59" value="b"><span class="choice-icon">B</span>データベースの各テーブルのカラム名・データ型・制約等を定義した書類</label>
+      <label class="choice-label"><input type="radio" name="q59" value="c"><span class="choice-icon">C</span>テストケースを一覧にした書類</label>
+      <label class="choice-label"><input type="radio" name="q59" value="d"><span class="choice-icon">D</span>ユーザーの要求を整理した書類</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q59','b','<strong>テーブル定義書</strong>は詳細設計工程で作成されるDB設計の仕様書です。<br>記載内容（例）：<br>・テーブル名・論理名<br>・カラム名（物理名・論理名）<br>・データ型（VARCHAR, INT, DATE など）<br>・桁数・NOT NULL / NULL<br>・主キー（PK）・外部キー（FK）<br>・デフォルト値・インデックス<br>PGはこの書類をもとにDDL（CREATE TABLE文）を作成します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h59')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q59')">リセット</button>
+    </div>
+    <div class="hint-box" id="h59">詳細設計工程で作成される、DB設計の最終的な仕様書です。</div>
+    <div class="feedback" id="f59"></div>
+  </div>
+
+  <div class="q-card" id="q60">
+    <div class="q-num">問題 60 ／ 虫食い</div>
+    <div class="q-text">UMLの主要3図の名称を答えよ。<br>
+    ① クラスの構造と関係を示す：<br>
+    ② オブジェクト間の時系列メッセージを示す：<br>
+    ③ 業務・処理の流れ（フロー）を示す：</div>
+    <input class="fill-input" id="q60a" type="text" placeholder="①の図の名前">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q60b" type="text" placeholder="②の図の名前">
+    <div style="margin-top:8px;"></div>
+    <input class="fill-input" id="q60c" type="text" placeholder="③の図の名前">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q60',[{id:'q60a',ans:'クラス図',alt:['クラスず']},{id:'q60b',ans:'シーケンス図',alt:['シーケンスず','sequence図']},{id:'q60c',ans:'アクティビティ図',alt:['アクティビティず','activity図']}],'f60','UMLの主要図の特徴まとめ：<br>① <strong>クラス図</strong>（Class Diagram）：静的構造。クラスの属性・操作・関係を表す。詳細設計の機能分割定義に使用<br>② <strong>シーケンス図</strong>（Sequence Diagram）：動的振る舞い。時系列でオブジェクト間のメッセージを表す<br>③ <strong>アクティビティ図</strong>（Activity Diagram）：動的振る舞い。業務フロー・処理の流れ・分岐・並列を表す。フローチャートに相当')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h60')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q60a','q60b','q60c'],'f60')">リセット</button>
+    </div>
+    <div class="hint-box" id="h60">①class ②sequence ③activity の英単語がヒントです。</div>
+    <div class="feedback" id="f60"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション⑥ テスト ===================== -->
+<div class="section" id="sec-test">
+  <div class="section-title">🧪 ⑥ テスト工程 <span class="badge">問 61〜68</span></div>
+
+  <div class="q-card" id="q61">
+    <div class="q-num">問題 61 ／ 選択式</div>
+    <div class="q-text"><strong>単体テスト</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q61" value="a"><span class="choice-icon">A</span>システム全体の動作を確認するテスト</label>
+      <label class="choice-label"><input type="radio" name="q61" value="b"><span class="choice-icon">B</span>個々のモジュール・関数・クラスなど最小単位の動作を確認するテスト</label>
+      <label class="choice-label"><input type="radio" name="q61" value="c"><span class="choice-icon">C</span>複数のモジュールを組み合わせた動作を確認するテスト</label>
+      <label class="choice-label"><input type="radio" name="q61" value="d"><span class="choice-icon">D</span>ユーザーが実際に使って確認するテスト</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q61','b','<strong>単体テスト（Unit Test）</strong>はテストの最小単位で、個々の関数・クラス・モジュールが正しく動作するかを確認します。<br>テスト工程の順序：<br>① <strong>単体テスト</strong>：最小単位（関数・クラス）の確認<br>② <strong>結合テスト</strong>：複数モジュールの連携確認<br>③ <strong>システムテスト</strong>：システム全体の要件適合確認<br>④ <strong>受入テスト（UAT）</strong>：ユーザーによる最終確認<br>「小さく作って小さく確認」がテストの基本原則です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h61')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q61')">リセット</button>
+    </div>
+    <div class="hint-box" id="h61">Unit Test とも呼ばれます。最も小さな単位でのテストです。</div>
+    <div class="feedback" id="f61"></div>
+  </div>
+
+  <div class="q-card" id="q62">
+    <div class="q-num">問題 62 ／ 選択式</div>
+    <div class="q-text"><strong>結合テスト</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q62" value="a"><span class="choice-icon">A</span>個々の関数単位の動作確認</label>
+      <label class="choice-label"><input type="radio" name="q62" value="b"><span class="choice-icon">B</span>複数のモジュールを組み合わせてインターフェースや連携が正しく動作するかを確認するテスト</label>
+      <label class="choice-label"><input type="radio" name="q62" value="c"><span class="choice-icon">C</span>全てのコードを削除してゼロから書くテスト</label>
+      <label class="choice-label"><input type="radio" name="q62" value="d"><span class="choice-icon">D</span>セキュリティの脆弱性を探すテスト</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q62','b','<strong>結合テスト（Integration Test）</strong>は単体テストでOKになったモジュールを組み合わせて、インターフェース・データのやり取りが正しく機能するかを確認します。<br>確認内容の例：<br>・モジュールA→B→Cの連携が正しいか<br>・DBへのデータ保存・取得が正しいか<br>・APIの呼び出し・レスポンスが正しいか<br>単体OK ≠ 結合OK の場合があるため、この工程は重要です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h62')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q62')">リセット</button>
+    </div>
+    <div class="hint-box" id="h62">Integration Test とも呼ばれます。単体OK → 結合OK → システムOK の順でテストします。</div>
+    <div class="feedback" id="f62"></div>
+  </div>
+
+  <div class="q-card" id="q63">
+    <div class="q-num">問題 63 ／ 選択式</div>
+    <div class="q-text"><strong>システムテスト</strong>の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q63" value="a"><span class="choice-icon">A</span>個別モジュールの機能テスト</label>
+      <label class="choice-label"><input type="radio" name="q63" value="b"><span class="choice-icon">B</span>複数モジュールを組み合わせたテスト</label>
+      <label class="choice-label"><input type="radio" name="q63" value="c"><span class="choice-icon">C</span>システム全体を要件定義の要件に基づいて動作確認するテスト</label>
+      <label class="choice-label"><input type="radio" name="q63" value="d"><span class="choice-icon">D</span>コーディング中に行う随時テスト</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q63','c','<strong>システムテスト（System Test）</strong>はシステム全体を<u>要件定義の要件</u>に基づいて確認する総合テストです。<br>確認内容：<br>・機能要件がすべて実装されているか<br>・非機能要件（性能・セキュリティ・可用性）を満たしているか<br>・業務フロー全体が問題なく動作するか<br>開発側（SE/PG）が主体となって実施し、合格後に顧客へ提出・受入テストへ移行します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h63')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q63')">リセット</button>
+    </div>
+    <div class="hint-box" id="h63">納品前の最終確認テストに近い位置付けです。要件定義に照らし合わせて確認します。</div>
+    <div class="feedback" id="f63"></div>
+  </div>
+
+  <div class="q-card" id="q64">
+    <div class="q-num">問題 64 ／ 選択式</div>
+    <div class="q-text">テスト工程の成果物として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q64" value="a"><span class="choice-icon">A</span>要件定義書・基本設計書</label>
+      <label class="choice-label"><input type="radio" name="q64" value="b"><span class="choice-icon">B</span>テスト仕様書・不具合管理表</label>
+      <label class="choice-label"><input type="radio" name="q64" value="c"><span class="choice-icon">C</span>クラス図・シーケンス図</label>
+      <label class="choice-label"><input type="radio" name="q64" value="d"><span class="choice-icon">D</span>ER図・テーブル定義書</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q64','b','工程別の主な成果物（ドキュメント）：<br>・要件定義 → <strong>要件定義書</strong><br>・基本設計 → <strong>基本設計書</strong>（ER図・CRUD図など）<br>・詳細設計 → <strong>詳細設計書</strong>（クラス図・テーブル定義書など）<br>・実装 → <strong>ソースコード</strong><br>・テスト → <strong>テスト仕様書・不具合管理表</strong><br>テスト仕様書にはテストケース・期待値・実施結果を記録し、不具合管理表でバグを追跡します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h64')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q64')">リセット</button>
+    </div>
+    <div class="hint-box" id="h64">テスト工程ではテストの計画書・仕様書と、バグを記録する不具合管理表を作成します。</div>
+    <div class="feedback" id="f64"></div>
+  </div>
+
+  <div class="q-card" id="q65">
+    <div class="q-num">問題 65 ／ 選択式</div>
+    <div class="q-text">テスト工程の正しい進め方の順番はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q65" value="a"><span class="choice-icon">A</span>実装と実行 → 計画と調整 → 分析と設計 → 終了基準と評価の報告 → 終了作業</label>
+      <label class="choice-label"><input type="radio" name="q65" value="b"><span class="choice-icon">B</span>計画と調整 → 分析と設計 → 実装と実行 → 終了基準と評価の報告 → 終了作業</label>
+      <label class="choice-label"><input type="radio" name="q65" value="c"><span class="choice-icon">C</span>終了作業 → 実装と実行 → 計画と調整 → 分析と設計 → 報告</label>
+      <label class="choice-label"><input type="radio" name="q65" value="d"><span class="choice-icon">D</span>分析と設計 → 終了作業 → 計画と調整 → 実装と実行 → 報告</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q65','b','テスト工程の標準的な進め方（ISTQB準拠）：<br>① <strong>計画と調整</strong>：テスト範囲・スケジュール・担当の決定<br>② <strong>分析と設計</strong>：テスト条件・テストケースの設計<br>③ <strong>実装と実行</strong>：テストスクリプト作成・テスト実施・結果記録<br>④ <strong>終了基準と評価の報告</strong>：合否判定・品質レポート作成<br>⑤ <strong>終了作業</strong>：ドキュメント整備・振り返り・次回への教訓整理')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h65')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q65')">リセット</button>
+    </div>
+    <div class="hint-box" id="h65">まず計画を立て→設計し→実行して→結果を報告し→終了 という流れです。</div>
+    <div class="feedback" id="f65"></div>
+  </div>
+
+  <div class="q-card" id="q66">
+    <div class="q-num">問題 66 ／ 選択式</div>
+    <div class="q-text"><strong>テスト仕様書</strong>に記載されるものとして最も適切なものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q66" value="a"><span class="choice-icon">A</span>ソースコードの詳細な実装手順</label>
+      <label class="choice-label"><input type="radio" name="q66" value="b"><span class="choice-icon">B</span>テストの目的・対象・テストケース・期待値・実施手順など</label>
+      <label class="choice-label"><input type="radio" name="q66" value="c"><span class="choice-icon">C</span>プロジェクトの予算計画</label>
+      <label class="choice-label"><input type="radio" name="q66" value="d"><span class="choice-icon">D</span>データベースのテーブル定義</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q66','b','<strong>テスト仕様書</strong>の主な記載内容：<br>・テストの目的・スコープ（範囲）<br>・テスト対象機能<br>・<strong>テストケース</strong>（No. / テスト条件 / 入力値 / 操作手順）<br>・<strong>期待値</strong>（正しい結果として期待される値・動作）<br>・<strong>実施結果</strong>（OK/NG の記録）<br>・担当者・実施日<br>テスト仕様書の品質がテスト工程全体の品質を左右します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h66')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q66')">リセット</button>
+    </div>
+    <div class="hint-box" id="h66">「何を・どのようにテストし・結果がどうなれば合格か」を明文化した書類です。</div>
+    <div class="feedback" id="f66"></div>
+  </div>
+
+  <div class="q-card" id="q67">
+    <div class="q-num">問題 67 ／ 選択式</div>
+    <div class="q-text"><strong>不具合管理表</strong>の主な記載内容として最も適切なものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q67" value="a"><span class="choice-icon">A</span>プロジェクトメンバーの勤怠情報</label>
+      <label class="choice-label"><input type="radio" name="q67" value="b"><span class="choice-icon">B</span>テストで発見したバグ・不具合の内容・発見日・修正担当・ステータスなど</label>
+      <label class="choice-label"><input type="radio" name="q67" value="c"><span class="choice-icon">C</span>システムのログファイル一覧</label>
+      <label class="choice-label"><input type="radio" name="q67" value="d"><span class="choice-icon">D</span>ユーザー要求の変更履歴</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q67','b','<strong>不具合管理表（Bug Tracking Sheet）</strong>の主な記載項目：<br>・No.（管理番号）<br>・<strong>不具合内容</strong>（現象・再現手順）<br>・<strong>発見日・発見者</strong><br>・<strong>重大度</strong>（Critical / Major / Minor）<br>・<strong>修正担当者</strong><br>・<strong>ステータス</strong>（未対応 / 対応中 / 修正済 / 確認済 / 完了）<br>・修正完了日・確認者<br>バグのライフサイクルを「発見→修正→確認」で管理します。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h67')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q67')">リセット</button>
+    </div>
+    <div class="hint-box" id="h67">Bug tracking sheet とも呼ばれます。バグの発見から修正完了まで状態を管理します。</div>
+    <div class="feedback" id="f67"></div>
+  </div>
+
+  <div class="q-card" id="q68">
+    <div class="q-num">問題 68 ／ 選択式</div>
+    <div class="q-text">テストの種類と説明の組み合わせで<strong>誤っているもの</strong>はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q68" value="a"><span class="choice-icon">A</span>単体テスト ＝ 最小単位のモジュールのテスト</label>
+      <label class="choice-label"><input type="radio" name="q68" value="b"><span class="choice-icon">B</span>結合テスト ＝ モジュール間の連携テスト</label>
+      <label class="choice-label"><input type="radio" name="q68" value="c"><span class="choice-icon">C</span>システムテスト ＝ コーディング前に行う設計確認テスト</label>
+      <label class="choice-label"><input type="radio" name="q68" value="d"><span class="choice-icon">D</span>システムテスト ＝ 完成システム全体の要件適合確認テスト</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q68','c','<strong>システムテスト</strong>はコーディング完了後（実装後）に行うテストです。<u>コーディング前ではありません。</u><br>誤りの選択肢Cが正しくない理由：<br>「コーディング前に行う」という説明は誤り。コーディング前に行うのは「設計レビュー」です。<br>正しいシステムテストの定義（D）：<br>→ 完成したシステム全体が要件定義の要件を満たすか確認するテスト ✅')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h68')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q68')">リセット</button>
+    </div>
+    <div class="hint-box" id="h68">システムテストはコーディング完了後に実施します。コーディング前ではありません。</div>
+    <div class="feedback" id="f68"></div>
+  </div>
+
+</div>
+
+<!-- ===================== セクション⑦ OS・サーバー ===================== -->
+<div class="section" id="sec-os">
+  <div class="section-title">🖥️ ⑦ OS・サーバー基礎 <span class="badge">問 69〜75</span></div>
+
+  <div class="q-card" id="q69">
+    <div class="q-num">問題 69 ／ 選択式</div>
+    <div class="q-text">OS（オペレーティングシステム）の説明として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q69" value="a"><span class="choice-icon">A</span>Webブラウザのこと</label>
+      <label class="choice-label"><input type="radio" name="q69" value="b"><span class="choice-icon">B</span>ハードウェアとアプリケーションの間に位置し、コンピュータ全体を管理する基本ソフトウェア</label>
+      <label class="choice-label"><input type="radio" name="q69" value="c"><span class="choice-icon">C</span>データベース管理システムのこと</label>
+      <label class="choice-label"><input type="radio" name="q69" value="d"><span class="choice-icon">D</span>ネットワーク通信プロトコルのこと</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q69','b','<strong>OS（Operating System：オペレーティングシステム）</strong>はコンピュータ全体を管理する基本ソフトウェアです。<br>主な役割：<br>・CPU・メモリ・ストレージなどハードウェアの管理<br>・アプリケーションへのリソース提供<br>・ファイルシステム管理<br>・ユーザーインターフェースの提供（CUI/GUI）<br>代表例：Linux・Windows・macOS・Android・iOS')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h69')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q69')">リセット</button>
+    </div>
+    <div class="hint-box" id="h69">Windows・macOS・Linux などがOSの代表例です。</div>
+    <div class="feedback" id="f69"></div>
+  </div>
+
+  <div class="q-card" id="q70">
+    <div class="q-num">問題 70 ／ 選択式</div>
+    <div class="q-text">Linuxの特徴として<strong>正しいもの</strong>はどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q70" value="a"><span class="choice-icon">A</span>Microsoftが開発した商用OSである</label>
+      <label class="choice-label"><input type="radio" name="q70" value="b"><span class="choice-icon">B</span>オープンソースのUnix系OSで、サーバー用途に広く使われている</label>
+      <label class="choice-label"><input type="radio" name="q70" value="c"><span class="choice-icon">C</span>GUIのみで操作し、コマンドラインは使用できない</label>
+      <label class="choice-label"><input type="radio" name="q70" value="d"><span class="choice-icon">D</span>スマートフォン専用のOSである</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q70','b','<strong>Linux</strong>の特徴：<br>・1991年にリーナス・トーバルズが開発したオープンソースOS（正式名称は「Linux」、「Lynux」は誤字）<br>・Unix系OSをベースとした設計<br>・無料で利用でき、ソースコードが公開されている<br>・世界のWebサーバーの大半がLinuxで動作<br>・スマートフォン（Android）の基盤OSとしても使われている（スマホ専用ではない）<br>・コマンドライン（CUI）での操作が基本')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h70')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q70')">リセット</button>
+    </div>
+    <div class="hint-box" id="h70">Linuxはリーナス・トーバルズが開発した無償のオープンソースOSです（Linuxが正式名称）。</div>
+    <div class="feedback" id="f70"></div>
+  </div>
+
+  <div class="q-card" id="q71">
+    <div class="q-num">問題 71 ／ 選択式</div>
+    <div class="q-text">Debian系とRedHat系の最大の違いとして正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q71" value="a"><span class="choice-icon">A</span>RedHat系はGUI専用で、Debian系はCUI専用</label>
+      <label class="choice-label"><input type="radio" name="q71" value="b"><span class="choice-icon">B</span>パッケージ管理システムが異なる（Debian系：apt、RedHat系：yum/dnf）</label>
+      <label class="choice-label"><input type="radio" name="q71" value="c"><span class="choice-icon">C</span>Debian系はWindowsと互換性があり、RedHat系はmacOSと互換性がある</label>
+      <label class="choice-label"><input type="radio" name="q71" value="d"><span class="choice-icon">D</span>Debian系はサーバー用途のみ、RedHat系はデスクトップ用途のみ</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q71','b','Linuxディストリビューションの2大系統：<br><strong>Debian系</strong>：Debian・Ubuntu・Linux Mint<br>→ パッケージ管理：<code>apt</code> / <code>apt-get</code>、形式：<code>.deb</code><br><strong>RedHat系</strong>：RHEL・CentOS（旧）・Rocky Linux・AlmaLinux・Fedora<br>→ パッケージ管理：<code>yum</code> / <code>dnf</code>、形式：<code>.rpm</code><br>企業のサーバーではRedHat系が多く使われ、開発・学習用にはUbuntu（Debian系）が人気です。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h71')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q71')">リセット</button>
+    </div>
+    <div class="hint-box" id="h71">Ubuntu・Debian → apt-get。CentOS・RHEL → yum/dnf。パッケージ管理の違いが最大の特徴です。</div>
+    <div class="feedback" id="f71"></div>
+  </div>
+
+  <div class="q-card" id="q72">
+    <div class="q-num">問題 72 ／ 選択式</div>
+    <div class="q-text">GitはLinux カーネルの開発者でもある誰が開発したバージョン管理システムか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q72" value="a"><span class="choice-icon">A</span>ビル・ゲイツ</label>
+      <label class="choice-label"><input type="radio" name="q72" value="b"><span class="choice-icon">B</span>スティーブ・ジョブズ</label>
+      <label class="choice-label"><input type="radio" name="q72" value="c"><span class="choice-icon">C</span>リーナス・トーバルズ</label>
+      <label class="choice-label"><input type="radio" name="q72" value="d"><span class="choice-icon">D</span>マーク・ザッカーバーグ</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q72','c','<strong>リーナス・トーバルズ（Linus Torvalds）</strong>はフィンランド出身のソフトウェアエンジニアです。<br>・1991年：<strong>Linuxカーネル</strong>を開発・公開<br>・2005年：Linuxカーネルの開発管理のために<strong>Git</strong>を開発<br>つまり LinuxもGitも同一人物が作った歴史的なOSSです。<br>なお、<br>・ビル・ゲイツ → Microsoft（Windows）<br>・スティーブ・ジョブズ → Apple（macOS・iOS）<br>・マーク・ザッカーバーグ → Meta（Facebook）')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h72')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q72')">リセット</button>
+    </div>
+    <div class="hint-box" id="h72">LinuxもGitも同じ人物が開発しました。フィンランド出身のエンジニアです。</div>
+    <div class="feedback" id="f72"></div>
+  </div>
+
+  <div class="q-card" id="q73">
+    <div class="q-num">問題 73 ／ 選択式</div>
+    <div class="q-text">LAMPサーバーのApacheの役割として正しいものはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q73" value="a"><span class="choice-icon">A</span>データベースの管理</label>
+      <label class="choice-label"><input type="radio" name="q73" value="b"><span class="choice-icon">B</span>PHPスクリプトのコンパイル</label>
+      <label class="choice-label"><input type="radio" name="q73" value="c"><span class="choice-icon">C</span>Webサーバーとしてクライアントのリクエストに対してHTMLなどを返す</label>
+      <label class="choice-label"><input type="radio" name="q73" value="d"><span class="choice-icon">D</span>OSのカーネル管理</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q73','c','<strong>LAMP各コンポーネントの役割：</strong><br>・<strong>Linux</strong>：OS（基盤）<br>・<strong>Apache</strong>：Webサーバー。ブラウザからのHTTPリクエストを受けてHTML・CSS・画像などを返す<br>・<strong>MySQL / MariaDB</strong>：RDBMS（リレーショナルデータベース）。データの永続化・管理<br>・<strong>PHP</strong>：サーバーサイドスクリプト言語。動的なページ生成・ビジネスロジック処理<br>4つが連携してWebアプリケーションを動作させます。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h73')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q73')">リセット</button>
+    </div>
+    <div class="hint-box" id="h73">Apache HTTP Serverはオープンソースの世界で最も普及したWebサーバーソフトウェアです。</div>
+    <div class="feedback" id="f73"></div>
+  </div>
+
+  <div class="q-card" id="q74">
+    <div class="q-num">問題 74 ／ 虫食い</div>
+    <div class="q-text">以下のLinuxディレクトリの役割を簡潔に答えよ。</div>
+    <div style="margin-bottom:8px;"><code>/etc</code>　→　</div>
+    <input class="fill-input" id="q74a" type="text" placeholder="/etc の主な役割">
+    <div style="margin-top:8px;margin-bottom:8px;"><code>/var</code>　→　</div>
+    <input class="fill-input" id="q74b" type="text" placeholder="/var の主な役割">
+    <div style="margin-top:8px;margin-bottom:8px;"><code>/home</code>　→　</div>
+    <input class="fill-input" id="q74c" type="text" placeholder="/home の主な役割">
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkFills('q74',[{id:'q74a',ans:'設定ファイル',alt:['システム設定','各種設定','config']},{id:'q74b',ans:'可変データ',alt:['ログ','log','ログファイル','変化するデータ']},{id:'q74c',ans:'一般ユーザーのホームディレクトリ',alt:['ホームディレクトリ','ユーザーデータ','ユーザーの個人ファイル']}],'f74','Linuxの重要ディレクトリ3つの整理：<br><strong>/etc</strong>（et cetera）：システム全体の<u>設定ファイル</u>置き場。/etc/passwd（ユーザー情報）/etc/hostname（ホスト名）など<br><strong>/var</strong>（variable）：頻繁に<u>変化するデータ</u>。/var/log/（ログ）/var/www/（Webドキュメント）など<br><strong>/home</strong>：一般ユーザーの<u>個人ホームディレクトリ</u>。各ユーザーに /home/ユーザー名/ が割り当てられる')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h74')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetFills(['q74a','q74b','q74c'],'f74')">リセット</button>
+    </div>
+    <div class="hint-box" id="h74">etc=etc(設定)、var=variable(可変)、home=home(家=ユーザー個人の場所)</div>
+    <div class="feedback" id="f74"></div>
+  </div>
+
+  <div class="q-card" id="q75">
+    <div class="q-num">問題 75 ／ 選択式</div>
+    <div class="q-text">次のうち、<strong>RedHat系</strong>のLinuxディストリビューションはどれか？</div>
+    <div class="choices">
+      <label class="choice-label"><input type="radio" name="q75" value="a"><span class="choice-icon">A</span>Ubuntu</label>
+      <label class="choice-label"><input type="radio" name="q75" value="b"><span class="choice-icon">B</span>Debian</label>
+      <label class="choice-label"><input type="radio" name="q75" value="c"><span class="choice-icon">C</span>CentOS（Rocky Linux）</label>
+      <label class="choice-label"><input type="radio" name="q75" value="d"><span class="choice-icon">D</span>Linux Mint</label>
+    </div>
+    <div class="q-btn-row">
+      <button class="btn-check" onclick="checkMC('q75','c','ディストリビューション系統の分類：<br><strong>RedHat系</strong>：CentOS / Rocky Linux / AlmaLinux / RHEL / Fedora<br>→ パッケージ管理：yum / dnf ／ 形式：.rpm<br><strong>Debian系</strong>：Debian / Ubuntu / Linux Mint / Raspberry Pi OS<br>→ パッケージ管理：apt / apt-get ／ 形式：.deb<br>CentOSは2021年末でサポート終了。後継のRocky Linux・AlmaLinuxが企業サーバーで使われています。授業では「CentOS系 = RedHat系」と覚えておきましょう。')">答え合わせ</button>
+      <button class="btn-hint" onclick="toggleHint('h75')">💡 ヒント</button>
+      <button class="btn-reset" onclick="resetQ('q75')">リセット</button>
+    </div>
+    <div class="hint-box" id="h75">Ubuntu・Debian・Linux Mint は Debian系。CentOS・Rocky Linux・AlmaLinux は RedHat系です。</div>
+    <div class="feedback" id="f75"></div>
+  </div>
+
+</div>
+
+<!-- 全体採点 -->
+<div id="grade-btn-wrap">
+  <button class="btn-grade" onclick="gradeAll()">📝 全問採点して結果を見る</button>
+</div>
+
+<div id="result-panel">
+  <h2>🎉 採点結果</h2>
+  <div class="rank" id="result-rank"></div>
+  <p id="result-text"></p>
+  <p id="result-comment" style="margin-top:12px; font-size:1.1rem; font-weight:600;"></p>
+</div>
+
+<footer>
+  <p>📚 サーバー・Git・システム開発 テスト対策問題集 ／ 全75問</p>
+  <p style="margin-top:4px;">各問題は独立して答え合わせできます。✅正解時にも解説が表示されます。</p>
+</footer>
+
+<script>
+/* ===================== 状態管理 ===================== */
+const TOTAL = 75;
+let answered = {};
+let graded   = {};
+
+/* ===================== 進捗更新 ===================== */
+function updateProgress(){
+  const done  = Object.keys(graded).length;
+  const score = Object.values(answered).filter(Boolean).length;
+  document.getElementById('progress-text').textContent = `進捗: ${done} / ${TOTAL}`;
+  document.getElementById('progress-bar').style.width  = `${(done/TOTAL)*100}%`;
+  document.getElementById('score-display').textContent = `正解: ${score} 点`;
+}
+
+/* ===================== フィードバック表示 ===================== */
+function showFeedback(fbId, isOK, wrongMsg, explanation){
+  const fb = document.getElementById(fbId);
+  fb.className = 'feedback show ' + (isOK ? 'ok' : 'ng');
+
+  const headerIcon = isOK ? '✅ 正解！' : '❌ 不正解';
+  const wrongPart  = isOK ? '' : `<div style="margin-bottom:6px;">${wrongMsg}</div>`;
+
+  fb.innerHTML = `
+    <div class="fb-header">${headerIcon}</div>
+    <div class="fb-body">
+      ${wrongPart}
+      <div><strong>📖 解説：</strong><br>${explanation}</div>
+    </div>`;
+}
+
+/* ===================== 選択式チェック ===================== */
+function checkMC(qId, correctVal, explanation){
+  const radios = document.querySelectorAll(`input[name="${qId}"]`);
+  let selected = null;
+  radios.forEach(r => { if(r.checked) selected = r.value; });
+  if(!selected){ alert('選択肢を選んでください。'); return; }
+
+  const labels = document.querySelectorAll(`#${qId} .choice-label`);
+  const fbId   = 'f' + qId.replace('q','');
+
+  labels.forEach(label => {
+    const val = label.querySelector('input').value;
+    label.classList.remove('selected','correct','wrong');
+    if(val === correctVal)                        label.classList.add('correct');
+    else if(val === selected && selected !== correctVal) label.classList.add('wrong');
+    label.querySelector('input').disabled = true;
+  });
+
+  const isOK = selected === correctVal;
+  answered[qId] = isOK;
+  graded[qId]   = true;
+
+  const wrongMsg = isOK ? '' : `正解は「<strong>${getChoiceText(qId, correctVal)}</strong>」です。`;
+  showFeedback(fbId, isOK, wrongMsg, explanation);
+  updateProgress();
+}
+
+function getChoiceText(qId, val){
+  const el = document.querySelector(`#${qId} input[value="${val}"]`);
+  if(!el) return val;
+  return el.parentElement.textContent.trim().replace(/^[A-D]\s*/,'');
+}
+
+/* ===================== 虫食い・記述チェック ===================== */
+function checkFills(qId, items, fbId, explanation){
+  let allOK = true;
+  let wrongLines = [];
+
+  items.forEach(item => {
+    const el = document.getElementById(item.id);
+    if(!el) return;
+    const val  = el.value.trim();
+    const alts = item.alt || [];
+    const ok   = val === item.ans || alts.some(a => val === a || val.toLowerCase() === a.toLowerCase());
+    el.className = 'fill-input ' + (ok ? 'correct-fill' : 'wrong-fill');
+    el.disabled = true;
+    if(!ok){
+      allOK = false;
+      wrongLines.push(`正解：<strong>${item.ans}</strong>`);
+    }
+  });
+
+  answered[qId] = allOK;
+  graded[qId]   = true;
+
+  const wrongMsg = wrongLines.length ? wrongLines.join('<br>') : '';
+  showFeedback(fbId, allOK, wrongMsg, explanation);
+  updateProgress();
+}
+
+/* ===================== リセット ===================== */
+function resetQ(qId){
+  const radios = document.querySelectorAll(`input[name="${qId}"]`);
+  radios.forEach(r => { r.checked = false; r.disabled = false; });
+  const labels = document.querySelectorAll(`#${qId} .choice-label`);
+  labels.forEach(l => l.classList.remove('selected','correct','wrong'));
+  const num = qId.replace('q','');
+  const fb  = document.getElementById('f'+num);
+  if(fb){ fb.className = 'feedback'; fb.innerHTML = ''; }
+  delete answered[qId]; delete graded[qId];
+  updateProgress();
+}
+
+function resetFills(ids, fbId){
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.value = ''; el.className = 'fill-input'; el.disabled = false; }
+  });
+  const fb = document.getElementById(fbId);
+  if(fb){ fb.className = 'feedback'; fb.innerHTML = ''; }
+  const qId = fbId.replace('f','q');
+  delete answered[qId]; delete graded[qId];
+  updateProgress();
+}
+
+/* ===================== ヒント ===================== */
+function toggleHint(hId){
+  document.getElementById(hId).classList.toggle('show');
+}
+
+/* ===================== 選択ハイライト ===================== */
+document.addEventListener('change', function(e){
+  if(e.target.type === 'radio'){
+    const name = e.target.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.parentElement.classList.remove('selected');
+    });
+    e.target.parentElement.classList.add('selected');
+  }
+});
+
+/* ===================== 全体採点 ===================== */
+function gradeAll(){
+  const done  = Object.keys(graded).length;
+  const score = Object.values(answered).filter(Boolean).length;
+  const pct   = Math.round((score / TOTAL) * 100);
+  let rank, comment;
+  if(pct >= 90){ rank='S'; comment='🏆 完璧！素晴らしい理解度です！'; }
+  else if(pct >= 75){ rank='A'; comment='👏 優秀！あと少しで満点です！'; }
+  else if(pct >= 55){ rank='B'; comment='📖 もう少し！苦手な分野を解説で復習しましょう。'; }
+  else { rank='C'; comment='💪 基礎からしっかり解説を読み直しましょう！'; }
+
+  const panel = document.getElementById('result-panel');
+  document.getElementById('result-rank').textContent   = `ランク ${rank}`;
+  document.getElementById('result-rank').className      = `rank rank-${rank}`;
+  document.getElementById('result-text').textContent    = `${done} 問回答 ／ ${score} 問正解（全${TOTAL}問中） — 正答率 ${pct}%`;
+  document.getElementById('result-comment').textContent = comment;
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior:'smooth' });
+}
+
+/* ===================== タブスクロール ===================== */
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+updateProgress();
+</script>
+</body>
+</html>
